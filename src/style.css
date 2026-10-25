@@ -1,0 +1,1 @@
+body { margin: 0; padding: 24px; font: 18px/1.6 system-ui, sans-serif; } .page { max-width: 1000px; margin: auto; } a { color: inherit; } .site-nav, .footer-info { display: flex; flex-wrap: wrap; gap: 24px; } svg { max-width: 100%; }

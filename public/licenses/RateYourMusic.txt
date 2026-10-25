@@ -1,0 +1,4 @@
+Rate Your Music / Sonemic logo
+Author: The Sonemic Project
+Original SVG source: https://sonemic.com/assets/sonemic.svg
+A monochrome adaptation for the contact list is stored in src/assets/icons/rateyourmusic.svg.

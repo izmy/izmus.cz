@@ -1,0 +1,61 @@
+---
+import ExternalLinkIcon from '../assets/icons/external-link.svg';
+import faviconSvg from '../assets/favicon/favicon.svg?url';
+import faviconIco from '../assets/favicon/favicon.ico?url';
+import appleTouchIcon from '../assets/favicon/apple-touch-icon.png?url';
+import SiteNav from '../components/SiteNav.astro';
+import '../style.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  detail?: boolean;
+  section?: 'articles' | 'series' | 'archive' | 'contact';
+}
+const {
+  title = 'izmus.cz — osobní prostor Jaroslava Hrácha',
+  description = 'Osobní prostor Jaroslava Hrácha. O životě, hudbě, sportu a dalších záminkách k psaní.',
+  detail = false,
+  section = 'articles',
+} = Astro.props;
+const currentYear = new Intl.DateTimeFormat('cs-CZ', {
+  year: 'numeric',
+  timeZone: 'Europe/Prague',
+}).format(new Date());
+---
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href={faviconSvg} type="image/svg+xml" />
+    <link rel="icon" href={faviconIco} sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href={appleTouchIcon} sizes="180x180" />
+    <meta name="theme-color" content="#0d0914" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body class:list={{ 'detail-page': detail }}>
+    <div class="page">
+      <main>
+        <header class="hero" aria-labelledby="site-title">
+          <div class="header-topline">
+            <p class="site-byline">Osobní prostor Jaroslava Hrácha</p>
+          </div>
+          <div id="site-title"><a class="site-logo-link" href="/">izmus.cz</a></div>
+          <SiteNav section={section} />
+        </header>
+        <slot />
+      </main>
+      <footer>
+        <div class="footer-info">
+          <p>© {currentYear} <a href="https://izmus.cz/">izmus.cz</a></p>
+          <p><a class="footer-author" href="https://jaroslavhrach.cz/" target="_blank" rel="noopener noreferrer" aria-label="Jaroslav Hrách — otevře se v nové kartě">
+            Jaroslav Hrách
+            <ExternalLinkIcon class="external-link-icon" width="12" height="12" stroke-linecap="square" aria-hidden="true" />
+          </a></p>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

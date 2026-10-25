@@ -1,0 +1,23 @@
+---
+import ArticleIcon from '../assets/icons/article.svg';
+import SeriesIcon from '../assets/icons/series.svg';
+import ArchiveIcon from '../assets/icons/archive.svg';
+import MailIcon from '../assets/icons/mail.svg';
+interface Props { section?: 'articles' | 'series' | 'archive' | 'contact'; }
+const { section = 'articles' } = Astro.props;
+const items = [
+  { icon: ArticleIcon, id: 'articles', href: '/', label: 'Články' },
+  { icon: SeriesIcon, id: 'series', href: '/serie/', label: 'Série' },
+  { icon: ArchiveIcon, id: 'archive', href: '/archiv/', label: 'Archiv' },
+  { icon: MailIcon, id: 'contact', href: '/kontakt/', label: 'Kontakt' },
+];
+const currentPath = Astro.url.pathname.replace(/\/$/, '');
+---
+<nav class="site-nav" aria-label="Hlavní navigace">
+  {items.map(({ icon: Icon, ...item }) => (
+    <a href={item.href} class:list={{ 'is-active': item.id === section }} aria-current={currentPath === item.href.replace(/\/$/, '') ? 'page' : undefined}>
+      <Icon class="nav-icon" width="16" height="16" aria-hidden="true" />
+      <span class="nav-label">{item.label}</span>
+    </a>
+  ))}
+</nav>

@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RateYourMusicIcon from '../assets/icons/rateyourmusic.svg';
+import MailIcon from '../assets/icons/mail.svg';
+import GlobeIcon from '../assets/icons/globe.svg';
+import ArticleIcon from '../assets/icons/article.svg';
+import InstagramIcon from '../assets/icons/instagram.svg';
+import XIcon from '../assets/icons/x.svg';
+import StravaIcon from '../assets/icons/strava.svg';
+import LastFmIcon from '../assets/icons/lastfm.svg';
+import GitHubIcon from '../assets/icons/github.svg';
+import LinkedInIcon from '../assets/icons/linkedin.svg';
+import ExternalLinkIcon from '../assets/icons/external-link.svg';
+
+const links = [
+  { label: 'E-mail', value: 'me@jaroslavhrach.cz', href: 'mailto:me@jaroslavhrach.cz', icon: MailIcon },
+  { label: 'Osobní web', value: 'jaroslavhrach.cz', href: 'https://jaroslavhrach.cz/', icon: GlobeIcon },
+  { label: 'Hudební publicistika', value: 'musicserver.cz', href: 'https://musicserver.cz/autori/jaroslav-hrach', icon: ArticleIcon },
+  { label: 'Instagram', value: '@izmy666', href: 'https://www.instagram.com/izmy666', icon: InstagramIcon },
+  { label: 'X', value: '@izmy666', href: 'https://x.com/izmy666', icon: XIcon },
+  // Strava and Last.fm glyphs: Simple Icons (CC0).
+  { label: 'Strava', value: 'Jaroslav Hrách', href: 'https://www.strava.com/athletes/37924858', icon: StravaIcon },
+  // Last.fm glyph: Simple Icons (CC0), license in public/licenses/SimpleIcons.txt.
+  { label: 'Last.fm', value: 'Jarekh', href: 'https://www.last.fm/user/Jarekh', icon: LastFmIcon },
+  { label: 'Rate Your Music', value: 'izmy666', href: 'https://rateyourmusic.com/~izmy666', icon: RateYourMusicIcon },
+  { label: 'GitHub', value: 'izmy', href: 'https://github.com/izmy', icon: GitHubIcon },
+  { label: 'LinkedIn', value: 'Jaroslav Hrách', href: 'https://www.linkedin.com/in/jaroslav-hrach', icon: LinkedInIcon },
+];
+---
+<BaseLayout title="Kontakt — izmus.cz" description="E-mail, osobní web a další místa, kde najdete Jaroslava Hrácha." detail section="contact">
+  <section class="posts contact-index" aria-labelledby="contact-title">
+    <h1 class="visually-hidden" id="contact-title">Kontakt</h1>
+    <ul class="contact-links">
+      {links.map(({ icon: Icon, ...link }) => {
+        const external = link.href.startsWith('https:');
+        return (
+          <li>
+            <a class="contact-link" href={link.href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined} aria-label={`${link.label}: ${link.value}${external ? ' — otevře se v nové kartě' : ''}`}>
+              <Icon class="contact-icon" width="22" height="22" aria-hidden="true" />
+              <span class="contact-text"><span class="contact-label">{link.label}</span><span class="contact-value">{link.value}</span></span>
+              {external && <ExternalLinkIcon class="external-link-icon" width="16" height="16" aria-hidden="true" />}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+</BaseLayout>
