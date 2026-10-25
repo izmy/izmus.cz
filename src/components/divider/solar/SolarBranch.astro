@@ -1,0 +1,12 @@
+---
+import FlowerIcon from './solar-flower.svg';
+import SolarVineIcon from './solar-vine.svg';
+interface Props { mirrored?: boolean; }
+const { mirrored = false } = Astro.props;
+---
+<div class:list={['solar-branch', { 'solar-branch-mirrored': mirrored }]}>
+  <SolarVineIcon class="solar-vine" />
+  {[{ x: 177, y: 54 }, { x: 358, y: 22 }].map(({ x, y }) => (
+    <FlowerIcon class="solar-flower" style={`left:${x / 460 * 100}%;top:${y / 64 * 100}%`} />
+  ))}
+</div>

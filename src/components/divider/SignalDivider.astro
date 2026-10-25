@@ -1,0 +1,18 @@
+---
+import ChipIcon from '../../assets/icons/chip.svg';
+import DividerSunIcon from './solar/divider-sun.svg';
+import SolarBranch from './solar/SolarBranch.astro';
+import CyberBranch from './cyber/CyberBranch.astro';
+---
+<div class="signal-divider" aria-hidden="true">
+  <div class="cyber-divider-art">
+    <CyberBranch />
+    <ChipIcon class="cyber-chip" stroke-width="1.2" />
+    <CyberBranch mirrored />
+  </div>
+  <div class="solar-divider-art">
+    <SolarBranch />
+    <DividerSunIcon class="solar-sun" />
+    <SolarBranch mirrored />
+  </div>
+</div>

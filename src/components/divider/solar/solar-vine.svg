@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 64" preserveAspectRatio="none">
+  <path class="solar-stem" d="M0 40H460M95 40L113 54H177M276 40L294 22H358" />
+    <path class="solar-energy" d="M0 40H48M403 40H460" />
+</svg>

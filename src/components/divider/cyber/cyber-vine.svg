@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 64" preserveAspectRatio="none">
+  <path class="signal-trace" d="M0 35H210L228 17H370L388 32H460" />
+    <path class="signal-accent" d="M228 17H285M430 32H460" />
+</svg>

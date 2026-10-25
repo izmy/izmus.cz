@@ -1,0 +1,14 @@
+---
+import HatchIcon from './cyber-hatch.svg';
+import DataNodeIcon from './cyber-data-node.svg';
+import CyberVineIcon from './cyber-vine.svg';
+interface Props { mirrored?: boolean; }
+const { mirrored = false } = Astro.props;
+---
+<div class:list={['cyber-branch', { 'cyber-branch-mirrored': mirrored }]}>
+  <CyberVineIcon class="signal-track cyber-vine" />
+  <HatchIcon class="cyber-hatch" />
+  {[{ x: 268, y: 17 }, { x: 410, y: 32 }].map(({ x, y }) => (
+    <DataNodeIcon class="cyber-data-node" style={`left:${x / 460 * 100}%;top:${y / 64 * 100}%`} />
+  ))}
+</div>

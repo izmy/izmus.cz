@@ -1,0 +1,38 @@
+---
+interface Props { heading?: boolean; }
+const { heading = false } = Astro.props;
+const Tag = heading ? 'h1' : 'div';
+const cells = Array.from({ length: 16 * 3 }, (_, index) => {
+  const column = index % 16;
+  const row = Math.floor(index / 16);
+  return { x: 6 + column * 62, y: 6 + row * 34, delay: (3 + column / 15 * .36 + row * .035).toFixed(3) };
+});
+---
+<Tag id="site-title">
+  <a class="site-logo-link" href="/" aria-label="izmus.cz — úvod">
+    <svg viewBox="0 0 1000 112" role="img" aria-label="izmus.cz">
+      <defs>
+        <clipPath id="logo-slice-top"><rect x="0" y="26" width="1000" height="18" /></clipPath>
+        <clipPath id="logo-slice-bottom"><rect x="0" y="70" width="1000" height="15" /></clipPath>
+        <clipPath id="logo-letter-shape">
+          <text x="0" y="96" textLength="1000" lengthAdjust="spacingAndGlyphs">IZMUS.CZ</text>
+        </clipPath>
+      </defs>
+      <text class="logo-word" x="0" y="96" textLength="1000" lengthAdjust="spacingAndGlyphs">IZMUS.CZ</text>
+      <g class="logo-ghost logo-ghost-violet" clip-path="url(#logo-slice-top)" aria-hidden="true">
+        <text x="0" y="96" textLength="1000" lengthAdjust="spacingAndGlyphs">IZMUS.CZ</text>
+      </g>
+      <g class="logo-solar-panels" clip-path="url(#logo-letter-shape)" aria-hidden="true">
+        {cells.map((cell) => (
+          <g class="logo-solar-cell" style={`--cell-delay:${cell.delay}s`}>
+            <rect x={cell.x} y={cell.y} width="62" height="34" />
+            <path d={`M${cell.x + 20.5} ${cell.y + 1}v32M${cell.x + 41.5} ${cell.y + 1}v32`} />
+          </g>
+        ))}
+      </g>
+      <g class="logo-ghost logo-ghost-pink" clip-path="url(#logo-slice-bottom)" aria-hidden="true">
+        <text x="0" y="96" textLength="1000" lengthAdjust="spacingAndGlyphs">IZMUS.CZ</text>
+      </g>
+    </svg>
+  </a>
+</Tag>
