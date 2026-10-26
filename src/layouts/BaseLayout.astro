@@ -5,7 +5,10 @@ import faviconIco from '../assets/favicon/favicon.ico?url';
 import appleTouchIcon from '../assets/favicon/apple-touch-icon.png?url';
 import Logo from '../components/Logo.astro';
 import SignalDivider from '../components/divider/SignalDivider.astro';
+import ThemeSwitch from '../components/ThemeSwitch.astro';
+import ThemeInit from '../components/ThemeInit.astro';
 import SiteNav from '../components/SiteNav.astro';
+import FloatingLogo from '../components/FloatingLogo.astro';
 import '../style.css';
 
 interface Props {
@@ -34,6 +37,7 @@ const currentYear = new Intl.DateTimeFormat('cs-CZ', {
     <link rel="icon" href={faviconIco} sizes="16x16 32x32 48x48" />
     <link rel="apple-touch-icon" href={appleTouchIcon} sizes="180x180" />
     <meta name="theme-color" content="#0d0914" />
+    <ThemeInit />
     <meta name="description" content={description} />
     <title>{title}</title>
   </head>
@@ -43,6 +47,7 @@ const currentYear = new Intl.DateTimeFormat('cs-CZ', {
         <header class="hero" aria-labelledby="site-title">
           <div class="header-topline">
             <p class="site-byline">Osobní prostor Jaroslava Hrácha</p>
+            <ThemeSwitch />
           </div>
           <Logo heading={!detail} />
           <SignalDivider />
@@ -61,5 +66,6 @@ const currentYear = new Intl.DateTimeFormat('cs-CZ', {
         </div>
       </footer>
     </div>
+    <FloatingLogo />
   </body>
 </html>

@@ -1,0 +1,80 @@
+<script is:inline data-floating-logo-init>
+  (() => {
+    const title = document.querySelector('#site-title');
+    const logo = title?.querySelector('.site-logo-link');
+    if (!title || !logo) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let geometry;
+    let frame = 0;
+    let needsMeasure = true;
+    let compact = false;
+    let initialized = false;
+    let animation;
+
+    const measure = () => {
+      const rect = title.getBoundingClientRect();
+      const viewportWidth = document.documentElement.clientWidth;
+      const miniWidth = Math.min(148, rect.width);
+      geometry = {
+        width: rect.width,
+        viewportWidth,
+        threshold: Math.max(0, rect.top + window.scrollY + rect.height - 24),
+        miniLeft: (viewportWidth - miniWidth) / 2,
+        scale: miniWidth / rect.width,
+      };
+    };
+    const paint = () => {
+      frame = 0;
+      const measured = needsMeasure;
+      if (needsMeasure) {
+        needsMeasure = false;
+        measure();
+      }
+      const scroll = Math.max(0, window.scrollY);
+      // A little hysteresis avoids repeated transitions near the threshold.
+      const next = compact ? scroll > geometry.threshold - 16 : scroll >= geometry.threshold;
+      if (initialized && next === compact && !measured) return;
+
+      const before = logo.getBoundingClientRect();
+      animation?.cancel();
+      compact = next;
+      title.classList.toggle('logo-is-floating', compact);
+      logo.classList.toggle('is-mini', compact);
+      let from;
+      let to;
+      if (compact) {
+        logo.style.width = `${geometry.width}px`;
+        from = `translate3d(${before.left}px, ${before.top}px, 0) scale(${before.width / geometry.width})`;
+        to = `translate3d(${geometry.miniLeft}px, 22px, 0) scale(${geometry.scale})`;
+        logo.style.transform = to;
+      } else {
+        logo.style.removeProperty('width');
+        logo.style.removeProperty('transform');
+        const after = logo.getBoundingClientRect();
+        from = `translate3d(${before.left - after.left}px, ${before.top - after.top}px, 0) scale(${before.width / after.width})`;
+        to = 'none';
+      }
+      // Only animate a state change. Normal scrolling stays entirely browser-driven.
+      if (initialized && !measured && !reducedMotion.matches && logo.animate) {
+        animation = logo.animate([{ transform: from }, { transform: to }], {
+          duration: 280,
+          easing: 'cubic-bezier(.22,.61,.36,1)',
+        });
+      }
+      initialized = true;
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(paint); };
+    const scheduleMeasure = () => { needsMeasure = true; schedule(); };
+
+    paint();
+    title.classList.add('logo-scroll-enabled');
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', () => {
+      if (document.documentElement.clientWidth !== geometry.viewportWidth) scheduleMeasure();
+    });
+    window.addEventListener('pageshow', scheduleMeasure);
+    reducedMotion.addEventListener('change', scheduleMeasure);
+    if ('ResizeObserver' in window) new ResizeObserver(scheduleMeasure).observe(title);
+  })();
+</script>

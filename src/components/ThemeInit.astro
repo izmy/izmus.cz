@@ -1,0 +1,41 @@
+<!-- Runs before the stylesheet paints, so saved preferences do not flash. -->
+<script is:inline data-theme-init>
+  (() => {
+    const key = 'izmus-theme';
+    const root = document.documentElement;
+    const system = window.matchMedia('(prefers-color-scheme: light)');
+    const valid = (value) => value === 'solarpunk' || value === 'cyberpunk';
+    let preference = null;
+    try {
+      const saved = localStorage.getItem(key);
+      if (valid(saved)) preference = saved;
+    } catch { /* The switch also works when storage is unavailable. */ }
+
+    const apply = () => {
+      const theme = preference || (system.matches ? 'solarpunk' : 'cyberpunk');
+      root.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'solarpunk' ? '#f5f2e8' : '#0d0914');
+      document.querySelectorAll('[data-theme-choice]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
+      });
+      document.querySelectorAll('.theme-switch').forEach((control) => { control.hidden = false; });
+    };
+
+    apply();
+    document.addEventListener('DOMContentLoaded', apply, { once: true });
+    document.addEventListener('click', (event) => {
+      const button = event.target instanceof Element ? event.target.closest('[data-theme-choice]') : null;
+      if (!button || !valid(button.dataset.themeChoice)) return;
+      preference = button.dataset.themeChoice;
+      try { localStorage.setItem(key, preference); } catch { /* Keep the choice for this page. */ }
+      apply();
+    });
+    system.addEventListener('change', () => { if (!preference) apply(); });
+    window.addEventListener('storage', (event) => {
+      if (event.key === key || event.key === null) {
+        preference = valid(event.newValue) ? event.newValue : null;
+        apply();
+      }
+    });
+  })();
+</script>
