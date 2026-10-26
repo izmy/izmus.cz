@@ -1,0 +1,19 @@
+---
+import { mediaUrl } from '../../lib/posts';
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { src: string | ImageMetadata; alt?: string; width?: string | number; height?: string | number; href?: string; title?: string; }
+const { src, alt = '', width, height, href, title } = Astro.props;
+const optimized = typeof src === 'string' ? null : await getImage({ src, format: 'webp' });
+const imageSrc = optimized ? optimized.src : mediaUrl(src as string);
+const imageWidth = optimized ? optimized.attributes.width : width;
+const imageHeight = optimized ? optimized.attributes.height : height;
+const imageHref = href?.startsWith('/') ? href : href ? mediaUrl(href) : undefined;
+---
+<figure class="article-figure">
+  {href ? (
+    <a href={imageHref}><img src={imageSrc} alt={alt} width={imageWidth} height={imageHeight} title={title} loading="lazy" decoding="async" /></a>
+  ) : (
+    <img src={imageSrc} alt={alt} width={imageWidth} height={imageHeight} title={title} loading="lazy" decoding="async" />
+  )}
+</figure>

@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { articleLink, getPublishedPosts } from '../lib/posts';
+type Props = HTMLAttributes<'a'>;
+const { href = '', ...attributes } = Astro.props;
+const posts = await getPublishedPosts();
+---
+<a {...attributes} href={articleLink(String(href ?? ''), posts)}><slot /></a>

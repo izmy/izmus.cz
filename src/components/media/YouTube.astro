@@ -1,0 +1,10 @@
+---
+import { mediaUrl } from '../../lib/posts';
+interface Props { id: string; sourceUrl?: string; }
+const { id, sourceUrl } = Astro.props;
+if (!/^[\w-]{11}$/.test(id)) throw new Error('Invalid YouTube ID');
+const query = sourceUrl ? new URL(mediaUrl(sourceUrl)).search : '';
+---
+<div class="article-video">
+  <iframe src={`https://www.youtube-nocookie.com/embed/${id}${query}`} title="Video z článku" loading="lazy" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
+</div>

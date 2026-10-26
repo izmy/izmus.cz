@@ -1,0 +1,10 @@
+---
+import { mediaUrl } from '../../lib/posts';
+interface Props { url: string; caption?: string; fallbackText?: string; }
+const { url, caption, fallbackText } = Astro.props;
+---
+<aside class="social-quote">
+  <span class="media-label">Instagram</span>
+  <blockquote style="white-space: pre-line">{fallbackText || caption || ''}</blockquote>
+  <a href={mediaUrl(url)}>Otevřít příspěvek na Instagramu ↗</a>
+</aside>

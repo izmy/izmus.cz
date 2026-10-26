@@ -1,0 +1,9 @@
+---
+interface Props { id: string; sourceUrl?: string; }
+const { id, sourceUrl } = Astro.props;
+if (!/^\d+$/.test(id)) throw new Error('Invalid Vimeo ID');
+const query = sourceUrl ? new URL(sourceUrl, 'https://player.vimeo.com').search : '';
+---
+<div class="article-video">
+  <iframe src={`https://player.vimeo.com/video/${id}${query}`} title="Vimeo video z článku" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>
+</div>
