@@ -1,0 +1,57 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostNavigation from '../components/PostNavigation.astro';
+import ArticleLink from '../components/ArticleLink.astro';
+import ArticleImage from '../components/media/ArticleImage.astro';
+import YouTube from '../components/media/YouTube.astro';
+import Vimeo from '../components/media/Vimeo.astro';
+import Instagram from '../components/media/Instagram.astro';
+import { excerpt, formatDate, getPublishedPosts } from '../lib/posts';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.data.slug },
+    props: { post, older: posts[index + 1], newer: posts[index - 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { post, older, newer } = Astro.props;
+const { Content } = await render(post);
+const description = excerpt(post.body, 240);
+---
+<BaseLayout title={`${post.data.title} — izmus.cz`} description={description} detail>
+  <div class="article-detail">
+    <article>
+      <header class="article-heading">
+        <p class="entry-category">
+          {post.data.categories.map((category, index) => (
+            <>
+              {index > 0 && ' / '}
+              <a href={`/archiv/?q=${encodeURIComponent(category)}`} aria-label={`Hledat kategorii ${category} v archivu`}>{category}</a>
+            </>
+          ))}
+        </p>
+        <h1 class="article-title">{post.data.title}</h1>
+        <time class="entry-date" datetime={post.data.publishedAt}>{formatDate(post.data.publishedAt)}</time>
+      </header>
+      <div class="article-body" id="article-body">
+        <Content components={{ Image: ArticleImage, YouTube, Vimeo, Instagram, a: ArticleLink }} />
+      </div>
+      {post.data.tags.length > 0 && (
+        <nav class="article-tags" aria-label="Štítky článku">
+          <span class="article-tags-label">Štítky</span>
+          <ul>
+            {post.data.tags.map((tag) => (
+              <li><a href={`/archiv/?q=${encodeURIComponent(tag)}`} rel="tag" aria-label={`Hledat štítek ${tag} v archivu`}>{tag}</a></li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </article>
+    <PostNavigation older={older} newer={newer} />
+  </div>
+</BaseLayout>

@@ -1,0 +1,30 @@
+---
+import ReadMoreArrowIcon from "../assets/icons/read-more-arrow.svg";
+import { excerpt, formatDate, postUrl, type PublishedPost } from "../lib/posts";
+interface Props {
+  post: PublishedPost;
+  featured?: boolean;
+}
+const { post, featured = false } = Astro.props;
+---
+
+<li
+  class:list={["entry", { "entry-featured": featured }]}
+  id={`post-${post.data.slug}`}
+>
+  <article>
+    <a class="entry-link" href={postUrl(post)}>
+      <p class="entry-category">{post.data.categories.join(" / ")}</p>
+      <h2>{post.data.title}</h2>
+      <time class="entry-date" datetime={post.data.publishedAt}
+        >{formatDate(post.data.publishedAt)}</time
+      >
+      <p class="entry-excerpt">{excerpt(post.body)}</p>
+      <span class="entry-read-more">
+        <span class="read-more-mark" aria-hidden="true"></span>
+        <span>Číst článek</span>
+        <ReadMoreArrowIcon class="read-more-arrow" aria-hidden="true" />
+      </span>
+    </a>
+  </article>
+</li>

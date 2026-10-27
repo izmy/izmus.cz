@@ -1,0 +1,17 @@
+---
+import type { GetStaticPaths, Page } from 'astro';
+import PostsListing from '../../components/PostsListing.astro';
+import { getPublishedPosts, type PublishedPost } from '../../lib/posts';
+import { POSTS_PER_PAGE } from '../../lib/pagination';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = await getPublishedPosts();
+  if (posts.length === 0) return [];
+  return paginate(posts, { pageSize: POSTS_PER_PAGE })
+    .filter(({ props }) => props.page.currentPage > 1);
+}) satisfies GetStaticPaths;
+
+interface Props { page: Page<PublishedPost>; }
+const { page } = Astro.props;
+---
+<PostsListing posts={page.data} currentPage={page.currentPage} totalPages={page.lastPage} />

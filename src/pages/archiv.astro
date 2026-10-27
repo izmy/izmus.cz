@@ -1,9 +1,103 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPublishedPosts, postUrl, formatDate } from '../lib/posts';
+
+const posts = await getPublishedPosts();
+const dateParts = new Intl.DateTimeFormat('cs-CZ', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/Prague' });
+const rows = posts.map((post) => {
+  const parts = dateParts.formatToParts(new Date(post.data.publishedAt));
+  const part = (name: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === name)!.value;
+  return { post, year: part('year'), month: part('month'), day: part('day') };
+});
+const years = [...new Set(rows.map((row) => row.year))];
 ---
-<BaseLayout title="Archiv — izmus.cz" detail section="archive">
-  <section class="posts">
-    <h1>Archiv</h1>
-    <p class="content-empty">Archiv je zatím prázdný.</p>
+<BaseLayout title="Archiv článků — izmus.cz" description="Všechny publikované články na jednom místě. Vyhledávání a přehled podle roků." detail section="archive">
+  <section class="posts archive" aria-labelledby="archive-title" data-archive>
+    <h1 id="archive-title" class="visually-hidden">Archiv článků</h1>
+    <p class="visually-hidden" data-archive-results role="status" aria-live="polite" aria-atomic="true">{posts.length} článků</p>
+    {posts.length > 0 && <form class="archive-search-form" role="search" aria-label="Hledání článků" hidden>
+      <label class="archive-search">Hledat v archivu
+        <input type="search" name="q" placeholder="Název, rok, kategorie nebo štítek…" autocomplete="off" />
+      </label>
+    </form>}
+    {posts.length === 0 && <p class="content-empty">Archiv je zatím prázdný.</p>}
+    <div class="archive-groups">
+      {years.map((year) => <section class="archive-year" id={`rok-${year}`} data-archive-year={year} aria-labelledby={`nadpis-${year}`}>
+        <h2 id={`nadpis-${year}`}>{year}</h2>
+        <ol class="archive-entries">
+          {rows.filter((row) => row.year === year).map(({ post, day, month }) => <li data-archive-entry data-archive-month={month} data-search={[post.data.title, year, ...post.data.categories, ...post.data.tags].join(' ')} data-date={post.data.publishedAt}>
+            <a href={postUrl(post)}>
+              <time datetime={post.data.publishedAt} aria-label={formatDate(post.data.publishedAt)}>{day}. {month}.</time>
+              <span class="archive-entry-title">{post.data.title}</span>
+              <span class="archive-category">{post.data.categories[0]}</span>
+            </a>
+          </li>)}
+        </ol>
+      </section>)}
+    </div>
+    <div class="archive-empty" hidden>
+      <p>Pro tento výraz se nenašel žádný článek.</p>
+    </div>
   </section>
 </BaseLayout>
+
+<script is:inline data-archive-init>
+(() => {
+  const root = document.querySelector('[data-archive]');
+  if (!root) return;
+  const form = root.querySelector('form');
+  if (!form) return;
+  const search = form.elements.namedItem('q');
+  const entries = Array.from(root.querySelectorAll('[data-archive-entry]'));
+  const years = Array.from(root.querySelectorAll('[data-archive-year]'));
+  const normalize = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const searchable = new Map(entries.map((entry) => [entry, normalize(entry.dataset.search)]));
+  search.value = new URLSearchParams(window.location.search).get('q') ?? '';
+
+  function update() {
+    const terms = normalize(search.value.trim()).split(/\s+/).filter(Boolean);
+    let count = 0;
+    entries.forEach((entry) => {
+      entry.hidden = !terms.every((term) => searchable.get(entry).includes(term));
+      if (!entry.hidden) count++;
+    });
+    years.forEach((group) => {
+      group.hidden = !Array.from(group.querySelectorAll('[data-archive-entry]')).some((item) => !item.hidden);
+    });
+    const noun = count === 1 ? 'článek' : count >= 2 && count <= 4 ? 'články' : 'článků';
+    root.querySelector('[data-archive-results]').textContent = `${count} ${noun}`;
+    root.querySelector('.archive-empty').hidden = count > 0;
+  }
+  form.addEventListener('submit', (event) => event.preventDefault());
+  form.addEventListener('input', update);
+  form.hidden = false;
+  update();
+})();
+</script>
+
+<style>
+  .archive-search-form { margin-bottom: 36px; }
+  label { display: flex; flex-direction: column; gap: 10px; color: var(--muted); font: 11px/1.5 monospace; text-transform: uppercase; letter-spacing: .06em; }
+  input { width: 100%; min-width: 0; height: 46px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 0; background: var(--bg); color: var(--text); font: 14px/1.4 Arial, sans-serif; }
+  input::placeholder { color: var(--muted); opacity: 1; }
+  input:focus-visible { outline: 2px solid var(--acid); outline-offset: 3px; }
+  .archive-year { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 32px; scroll-margin-top: 80px; }
+  .archive-year:nth-child(n + 2 of :not([hidden])) { margin-top: 28px; padding-top: 24px; border-top: 2px solid var(--line); }
+  h2 { margin: 0; color: var(--acid); font: 900 clamp(22px, 3vw, 28px)/1.5 'Orbitron', sans-serif; }
+  ol { margin: 0; padding: 0; list-style: none; }
+  li:nth-child(n + 2 of :not([hidden])) { border-top: 1px solid var(--line); }
+  li a { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding: 16px 0; }
+  li:nth-child(1 of :not([hidden])) a { padding-top: 0; }
+  li:nth-last-child(1 of :not([hidden])) a { padding-bottom: 0; }
+  time { white-space: nowrap; color: var(--muted); font: 12px/1.5 monospace; }
+  .archive-entry-title { font: 700 clamp(17px, 1.8vw, 21px)/1.4 'Space Grotesk', sans-serif; overflow-wrap: anywhere; }
+  .archive-category { max-width: 140px; color: var(--muted); font: 10px/1.5 monospace; }
+  li a:hover .archive-entry-title { color: var(--acid); }
+  .archive-empty { padding: 36px 0; color: var(--muted); text-align: center; }
+  [hidden] { display: none !important; }
+  @media (max-width: 650px) {
+    .archive-year { grid-template-columns: 1fr; gap: 20px; }
+    li a { grid-template-columns: 52px minmax(0, 1fr); gap: 10px; }
+    .archive-category { grid-column: 2; grid-row: 2; max-width: none; margin-top: -4px; }
+  }
+</style>

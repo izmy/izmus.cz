@@ -1,0 +1,25 @@
+---
+import { listingUrl } from '../lib/pagination';
+interface Props { currentPage: number; totalPages: number; }
+const { currentPage, totalPages } = Astro.props;
+const pages = Array.from({ length: totalPages }, (_, index) => index + 1)
+  .filter((page) => page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1);
+---
+{totalPages > 1 && (
+  <nav class="pagination" aria-label="Stránkování článků">
+    <div class="pagination-direction">
+      {currentPage > 1 && <a href={listingUrl(currentPage - 1)} rel="prev">← Novější</a>}
+    </div>
+    <div class="pagination-pages">
+      {pages.map((page, index) => (
+        <>
+          {index > 0 && page - pages[index - 1] > 1 && <span class="pagination-gap" aria-hidden="true">…</span>}
+          <a href={listingUrl(page)} aria-label={`Stránka ${page}`} aria-current={page === currentPage ? 'page' : undefined}>{page}</a>
+        </>
+      ))}
+    </div>
+    <div class="pagination-direction pagination-next">
+      {currentPage < totalPages && <a href={listingUrl(currentPage + 1)} rel="next">Starší →</a>}
+    </div>
+  </nav>
+)}
