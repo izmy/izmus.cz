@@ -1,0 +1,22 @@
+---
+import ExternalLinkIcon from '../assets/icons/external-link.svg';
+
+type Link = { href: string; label: string };
+interface Props { links: [Link, ...Link[]]; }
+if (!Astro.props.links.length) throw new Error('ExternalArticleLinks requires at least one link.');
+const links = Astro.props.links.map(({ href, label }) => {
+  const url = new URL(href);
+  if (!['https:', 'http:'].includes(url.protocol)) throw new Error('External article links require an HTTP(S) URL.');
+  return { href: url.href, label };
+});
+---
+<ul class="article-source-links" role="list" aria-label="Externí odkazy">
+  {links.map(({ href, label }) => (
+    <li>
+      <a class="article-source-link" href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label} — otevře se v nové kartě`}>
+        <span>{label}</span>
+        <ExternalLinkIcon width="24" height="24" aria-hidden="true" />
+      </a>
+    </li>
+  ))}
+</ul>

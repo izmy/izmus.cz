@@ -3,7 +3,9 @@ import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostNavigation from '../components/PostNavigation.astro';
+import PostContext from '../components/PostContext.astro';
 import ArticleLink from '../components/ArticleLink.astro';
+import ExternalArticleLinks from '../components/ExternalArticleLinks.astro';
 import ArticleImage from '../components/media/ArticleImage.astro';
 import YouTube from '../components/media/YouTube.astro';
 import Vimeo from '../components/media/Vimeo.astro';
@@ -37,9 +39,10 @@ const description = excerpt(post.body, 240);
         </p>
         <h1 class="article-title">{post.data.title}</h1>
         <time class="entry-date" datetime={post.data.publishedAt}>{formatDate(post.data.publishedAt)}</time>
+        <PostContext post={post} detail />
       </header>
       <div class="article-body" id="article-body">
-        <Content components={{ Image: ArticleImage, YouTube, Vimeo, Instagram, a: ArticleLink }} />
+        <Content components={{ Image: ArticleImage, YouTube, Vimeo, Instagram, ExternalArticleLinks, a: ArticleLink }} />
       </div>
       {post.data.tags.length > 0 && (
         <nav class="article-tags" aria-label="Štítky článku">

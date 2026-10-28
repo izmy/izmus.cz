@@ -1,5 +1,6 @@
 ---
 import ReadMoreArrowIcon from "../assets/icons/read-more-arrow.svg";
+import PostContext from './PostContext.astro';
 import { excerpt, formatDate, postUrl, type PublishedPost } from "../lib/posts";
 interface Props {
   post: PublishedPost;
@@ -19,6 +20,7 @@ const { post, featured = false } = Astro.props;
       <time class="entry-date" datetime={post.data.publishedAt}
         >{formatDate(post.data.publishedAt)}</time
       >
+      <PostContext post={post} />
       <p class="entry-excerpt">{excerpt(post.body)}</p>
       <span class="entry-read-more">
         <span class="read-more-mark" aria-hidden="true"></span>

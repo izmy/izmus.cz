@@ -1,9 +1,30 @@
 ---
-import BaseLayout from "../../layouts/BaseLayout.astro";
+import ReadMoreArrowIcon from '../../assets/icons/read-more-arrow.svg';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+const series = (await getCollection('series')).sort((a, b) =>
+  a.data.order - b.data.order || a.data.title.localeCompare(b.data.title, 'cs')
+);
 ---
-<BaseLayout title="Série — izmus.cz" detail section="series">
-  <section class="posts">
-    <h1>Série</h1>
-    <p class="content-empty">Zatím tu nejsou žádné série.</p>
+<BaseLayout title="Série — izmus.cz" description="Příběhy na pokračování a tematické série článků." detail section="series">
+  <section class="posts series-index" aria-labelledby="series-title">
+    <h1 class="visually-hidden" id="series-title">Série</h1>
+    {series.length === 0 && <p class="content-empty">Zatím tu nejsou žádné série.</p>}
+    {series.length > 0 && <ul class="entries">
+      {series.map((item) => (
+      <li class="entry"><article>
+        <a class="entry-link" href={`/serie/${item.id}/`}>
+        <p class="entry-category">{item.data.category}</p>
+        <h2>{item.data.title}</h2>
+        <p class="entry-excerpt">{item.data.description}</p>
+        <p class="entry-read-more series-status">
+          <span class="read-more-mark" aria-hidden="true"></span>
+          <span>Prohlédnout sérii</span>
+          <ReadMoreArrowIcon class="read-more-arrow" aria-hidden="true" />
+        </p>
+        </a>
+      </article></li>
+      ))}
+    </ul>}
   </section>
 </BaseLayout>

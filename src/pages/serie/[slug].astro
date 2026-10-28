@@ -1,0 +1,57 @@
+---
+import ExternalLinkIcon from '../../assets/icons/external-link.svg';
+import HourglassIcon from '../../assets/icons/hourglass.svg';
+import ReadMoreArrowIcon from '../../assets/icons/read-more-arrow.svg';
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export const getStaticPaths = (async () => {
+  return (await getCollection('series')).map((series) => ({
+    params: { slug: series.id },
+    props: { series },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { series } = Astro.props;
+const { Content } = await render(series);
+const entries = [...series.data.entries].sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
+---
+<BaseLayout title={`${series.data.title} — izmus.cz`} description={series.data.description} detail section="series">
+  <article class="article-detail series-detail">
+    <header class="article-heading">
+      <p class="entry-category">
+        <a href={`/archiv/?q=${encodeURIComponent(series.data.category)}`} aria-label={`Hledat kategorii ${series.data.category} v archivu`}>{series.data.category}</a>
+      </p>
+      <h1 class="article-title">{series.data.title}</h1>
+    </header>
+    <div class="article-body series-intro"><Content /></div>
+    {entries.length > 0 ? <ul class="series-articles" aria-label="Články v sérii">
+      {entries.map((entry) => (
+        <li>
+          {entry.url ? <a class="series-external-link" href={entry.url} target={entry.url.startsWith('/') ? undefined : '_blank'} rel={entry.url.startsWith('/') ? undefined : 'noopener noreferrer'} aria-label={entry.url.startsWith('/') ? undefined : `${entry.title} — otevře se v nové kartě`}>
+            <h2>{entry.title}</h2>
+            {entry.url.startsWith('/')
+              ? <ReadMoreArrowIcon class="read-more-arrow" aria-hidden="true" />
+              : <ExternalLinkIcon class="external-link-icon" width="20" height="20" aria-hidden="true" />}
+          </a> : (
+            <div class="series-external-link series-pending" role="link" aria-disabled="true" aria-label={`${entry.title} — připravuje se`}>
+              <h2>{entry.title}</h2>
+              <span class="series-pending-status">
+                <span>Připravuje se</span>
+                <HourglassIcon width="18" height="18" aria-hidden="true" />
+              </span>
+            </div>
+          )}
+        </li>
+      ))}
+    </ul> : (
+      <p class="entry-read-more series-coming-soon">
+        <span class="read-more-mark" aria-hidden="true"></span>
+        <span>Podrobnější články se připravují</span>
+        <HourglassIcon width="20" height="20" aria-hidden="true" />
+      </p>
+    )}
+  </article>
+</BaseLayout>
