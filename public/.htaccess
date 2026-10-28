@@ -1,0 +1,2 @@
+# Apache: serve the static error page while preserving HTTP status 404.
+ErrorDocument 404 /404.html

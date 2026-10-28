@@ -9,6 +9,7 @@ import ThemeSwitch from '../components/ThemeSwitch.astro';
 import ThemeInit from '../components/ThemeInit.astro';
 import SiteNav from '../components/SiteNav.astro';
 import FloatingLogo from '../components/FloatingLogo.astro';
+import { serializeJsonLd, websiteStructuredData, type JsonLd } from '../lib/structured-data';
 import '../style.css';
 
 interface Props {
@@ -16,13 +17,16 @@ interface Props {
   description?: string;
   detail?: boolean;
   section?: 'articles' | 'series' | 'archive' | 'contact';
+  structuredData?: JsonLd;
 }
 const {
   title = 'izmus.cz — osobní prostor Jaroslava Hrácha',
   description = 'Osobní prostor Jaroslava Hrácha. O životě, hudbě, sportu a dalších záminkách k psaní.',
   detail = false,
   section = 'articles',
+  structuredData,
 } = Astro.props;
+const jsonLd = structuredData ?? (Astro.url.pathname === '/' ? websiteStructuredData(Astro.site!, description) : undefined);
 const currentYear = new Intl.DateTimeFormat('cs-CZ', {
   year: 'numeric',
   timeZone: 'Europe/Prague',
@@ -40,6 +44,7 @@ const currentYear = new Intl.DateTimeFormat('cs-CZ', {
     <ThemeInit />
     <meta name="description" content={description} />
     <title>{title}</title>
+    {jsonLd && <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
   </head>
   <body class:list={{ 'detail-page': detail }}>
     <div class="page">

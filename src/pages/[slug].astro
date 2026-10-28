@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import { render } from 'astro:content';
+import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostNavigation from '../components/PostNavigation.astro';
 import PostContext from '../components/PostContext.astro';
@@ -11,6 +12,7 @@ import YouTube from '../components/media/YouTube.astro';
 import Vimeo from '../components/media/Vimeo.astro';
 import Instagram from '../components/media/Instagram.astro';
 import { excerpt, formatDate, getPublishedPosts } from '../lib/posts';
+import { articleStructuredData } from '../lib/structured-data';
 
 export const getStaticPaths = (async () => {
   const posts = await getPublishedPosts();
@@ -24,8 +26,10 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { post, older, newer } = Astro.props;
 const { Content } = await render(post);
 const description = excerpt(post.body, 240);
+const firstImage = post.data.coverImage ? await getImage({ src: post.data.coverImage, format: 'webp' }) : undefined;
+const structuredData = articleStructuredData(post, Astro.site!, description, firstImage?.src);
 ---
-<BaseLayout title={`${post.data.title} — izmus.cz`} description={description} detail>
+<BaseLayout title={`${post.data.title} — izmus.cz`} description={description} structuredData={structuredData} detail>
   <div class="article-detail">
     <article>
       <header class="article-heading">
