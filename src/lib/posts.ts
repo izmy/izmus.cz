@@ -1,6 +1,4 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-const legacyFiles = import.meta.glob('./legacy-post-slugs.json', { eager: true, import: 'default' });
-const legacyPostSlugs = (Object.values(legacyFiles)[0] ?? {}) as Record<string, string>;
 
 export type PublishedPost = CollectionEntry<'posts'> & { data: { publishedAt: string } };
 
@@ -41,16 +39,15 @@ export function excerpt(body: string = '', maxLength: number = Infinity): string
 export function mediaUrl(value: string): string {
   const url = new URL(value.startsWith('//') ? `https:${value}` : value);
   if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Invalid media URL');
-  if (url.hostname === 'izmus.cz') url.protocol = 'https:';
+  if (['izmus.cz', 'post.izmus.cz'].includes(url.hostname)) url.protocol = 'https:';
   return url.href;
 }
 
 export function articleLink(href: string, posts: PublishedPost[]): string {
   try {
     const url = new URL(href, 'https://izmus.cz');
-    if (!['izmus.cz', 'www.izmus.cz'].includes(url.hostname)) return href;
-    const legacySlug = legacyPostSlugs[url.searchParams.get('p') ?? ''];
-    const post = posts.find((item) => url.pathname.replace(/\/$/, '') === `/${item.data.slug}` || item.data.slug === legacySlug);
+    if (!['izmus.cz', 'www.izmus.cz', 'post.izmus.cz'].includes(url.hostname)) return href;
+    const post = posts.find((item) => url.pathname.replace(/\/$/, '') === `/${item.data.slug}`);
     return post ? `${postUrl(post)}${url.hash}` : href;
   } catch { return href; }
 }

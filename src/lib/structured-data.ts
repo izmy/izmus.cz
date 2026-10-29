@@ -26,24 +26,12 @@ export function websiteStructuredData(site: URL, description: string): JsonLd {
   return { '@context': 'https://schema.org', '@graph': [{ ...website, description }, author] };
 }
 
-function firstArticleImage(body: string, site: URL): string | undefined {
-  // The converted MDX stores image URLs as JSON string expressions.
-  const match = body.match(/<Image\b[^>]*\bsrc=\{("(?:\\.|[^"\\])*")\}/);
-  if (!match) return;
-  try {
-    const image = new URL(JSON.parse(match[1]), site);
-    if (!['https:', 'http:'].includes(image.protocol)) return;
-    if (image.hostname === 'izmus.cz') image.protocol = 'https:';
-    return image.href;
-  } catch { return; }
-}
-
 export function articleStructuredData(post: PublishedPost, site: URL, description: string, renderedImage?: string): JsonLd {
   const { author, website } = siteGraph(site);
   const url = new URL(`/${post.data.slug}/`, site).href;
   const modified = Date.parse(post.data.updatedAt ?? '');
   const published = Date.parse(post.data.publishedAt);
-  const image = renderedImage ? new URL(renderedImage, site).href : firstArticleImage(post.body ?? '', site);
+  const image = renderedImage ? new URL(renderedImage, site) : undefined;
   return {
     '@context': 'https://schema.org',
     '@graph': [website, author, {
@@ -61,7 +49,7 @@ export function articleStructuredData(post: PublishedPost, site: URL, descriptio
       isPartOf: { '@id': website['@id'] },
       ...(post.data.categories.length ? { articleSection: post.data.categories } : {}),
       ...(post.data.tags.length ? { keywords: post.data.tags } : {}),
-      ...(image ? { image: [image] } : {}),
+      ...(image && ['https:', 'http:'].includes(image.protocol) ? { image: [image.href] } : {}),
     }],
   };
 }

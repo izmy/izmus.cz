@@ -4,11 +4,10 @@ import { articleStructuredData, serializeJsonLd } from '../src/lib/structured-da
 import { parse } from 'parse5';
 
 const site = new URL('https://izmus.cz/');
-const article = (changes = {}, body = '') => ({
-  body,
+const article = (changes = {}) => ({
   data: { slug: 'test', title: 'Test', publishedAt: '2020-01-01T12:00:00Z', updatedAt: '2020-01-02T12:00:00Z', categories: [], tags: [], ...changes },
 });
-const posting = (post) => articleStructuredData(post, site, 'Popis')['@graph'].find((node) => node['@type'] === 'BlogPosting');
+const posting = (post, image) => articleStructuredData(post, site, 'Popis', image)['@graph'].find((node) => node['@type'] === 'BlogPosting');
 
 test('JSON-LD serialization cannot close its script element', () => {
   const title = '</script><script>alert("x")</script> & <test>';
@@ -30,8 +29,8 @@ test('article metadata omits invalid dates, missing images and empty categories'
     assert.equal(post.articleSection, undefined);
     assert.equal(post.keywords, undefined);
   }
-  const post = posting(article({}, '<Image src={"http://izmus.cz/wp-content/uploads/photo.jpg"} />'));
-  assert.deepEqual(post.image, ['https://izmus.cz/wp-content/uploads/photo.jpg']);
+  const post = posting(article(), '/_astro/photo.webp');
+  assert.deepEqual(post.image, ['https://izmus.cz/_astro/photo.webp']);
   assert.equal(post.dateModified, '2020-01-02T12:00:00Z');
-  assert.equal(posting(article({}, '<Image src={"javascript:alert(1)"} />')).image, undefined);
+  assert.equal(posting(article(), 'javascript:alert(1)').image, undefined);
 });

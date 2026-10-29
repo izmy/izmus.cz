@@ -258,10 +258,6 @@ a:focus-visible { outline: 2px solid var(--acid); outline-offset: 6px; }
 .signal-track path { fill: none; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .signal-trace { stroke: var(--trace); }
 .signal-track .signal-accent { stroke: var(--acid); stroke-width: 2; }
-.signal-detail { stroke: var(--ultraviolet); opacity: .55; }
-.signal-end { stroke: var(--acid); }
-.signal-branch { stroke: var(--muted); opacity: .6; }
-.signal-node { fill: var(--bg); stroke: var(--acid); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .cyber-divider-art { display: flex; width: 100%; height: 100%; align-items: center; gap: 10px; }
 .cyber-branch { position: relative; flex: 1; min-width: 0; height: 100%; }
 .cyber-vine.signal-track { display: block; width: 100%; height: 100%; }
@@ -442,28 +438,6 @@ a:focus-visible { outline: 2px solid var(--acid); outline-offset: 6px; }
 .entry-featured .entry-link {
   padding: clamp(28px, 4.5vw, 64px);
 }
-.featured-image {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 1;
-  margin-bottom: clamp(28px, 3vw, 40px);
-  object-fit: cover;
-  object-position: center 42%;
-}
-.featured-label {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 36px;
-  color: var(--acid);
-  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
-  font-size: 11px;
-  line-height: 1.6;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-.featured-label span { font-size: 20px; line-height: 1; }
 .entry-featured h2 { font-size: clamp(34px, 3.6vw, 52px); line-height: 1.08; letter-spacing: -.045em; text-wrap: balance; }
 .entry-featured .entry-date { margin-top: 20px; }
 .entry-featured .entry-excerpt { max-width: 76ch; margin-top: 24px; }
@@ -475,7 +449,6 @@ a:focus-visible { outline: 2px solid var(--acid); outline-offset: 6px; }
   .entry-featured { margin-bottom: 40px; }
   .entry-featured .entry-link { padding: 28px 20px; }
   .entry.entry-featured h2 { font-size: 34px; }
-  .featured-label { margin-bottom: 28px; }
 }
 footer {
   display: flex;
@@ -506,13 +479,11 @@ footer a:hover { color: var(--acid); }
   padding: 40px 0 72px;
   font-size: clamp(16px, 1.4vw, 20px);
 }
-.article-back, .article-bottom-back, .article-neighbors span, .article-toc summary, .media-label {
+.article-neighbors span, .media-label {
   font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   font-size: 11px;
   letter-spacing: .04em;
 }
-.article-back { margin-bottom: 28px; color: var(--muted); }
-.article-back a:hover, .article-bottom-back:hover { color: var(--acid); }
 .article-heading {
   position: relative;
   padding: clamp(24px, 3vw, 40px);
@@ -549,11 +520,6 @@ footer a:hover { color: var(--acid); }
   overflow-wrap: anywhere;
 }
 .article-heading .entry-date { margin-top: 20px; }
-.article-toc { margin: 28px 20px 0; padding: 16px 0; border-block: 1px solid var(--line); }
-.article-toc summary { cursor: pointer; color: var(--muted); text-transform: uppercase; }
-.article-toc summary span { float: right; color: var(--acid); }
-.article-toc ol { margin: 18px 0 0; padding-left: 24px; font-size: 15px; line-height: 1.8; }
-.article-toc a:hover { color: var(--acid); }
 .article-body {
   padding: 20px 20px 0;
   color: var(--body-text);
@@ -616,7 +582,6 @@ footer a:hover { color: var(--acid); }
 .article-neighbors strong { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 19px; line-height: 1.35; }
 .article-neighbors a:hover strong { color: var(--acid); }
 .article-neighbors a:last-child { text-align: right; }
-.article-bottom-back { display: inline-block; margin-top: 40px; color: var(--muted); }
 
 @media (min-width: 1700px) {
   .hero { padding-top: 20px; padding-bottom: 24px; }
@@ -656,10 +621,8 @@ footer a:hover { color: var(--acid); }
   .entry h2 { font-size: 24px; }
   .entry-excerpt { font-size: 16px; line-height: 1.55; }
   .article-detail { padding-top: 28px; padding-bottom: 44px; }
-  .article-back { margin-bottom: 22px; }
   .article-heading { padding: 24px 18px; }
   .article-body { padding: 16px 4px 0; line-height: 1.75; }
-  .article-toc { margin-inline: 4px; }
   .article-tags { margin-inline: 4px; }
   .article-neighbors { gap: 24px; margin-top: 40px; }
   .article-neighbors strong { font-size: 16px; }
