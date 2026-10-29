@@ -46,7 +46,10 @@ const structuredData = articleStructuredData(post, Astro.site!, description, fir
         <PostContext post={post} detail />
       </header>
       <div class="article-body" id="article-body">
-        <Content components={{ Image: ArticleImage, YouTube, Vimeo, Instagram, ExternalArticleLinks, a: ArticleLink }} />
+        <Content components={{ Image: ArticleImage, YouTube, Vimeo, Instagram, a: ArticleLink }} />
+        {post.data.external.length > 0 && (
+          <ExternalArticleLinks links={post.data.external.map(({ url, label }) => ({ href: url, label }))} />
+        )}
       </div>
       {post.data.tags.length > 0 && (
         <nav class="article-tags" aria-label="Štítky článku">

@@ -17,11 +17,12 @@ const posts = defineCollection({
     categories: z.array(z.string()),
     tags: z.array(z.string()),
     coverImage: image().optional(),
-    external: z.object({
+    external: z.array(z.object({
       type: z.enum(['television', 'article']),
       publisher: z.string().min(1),
       url: z.url({ protocol: /^https$/ }),
-    }).optional(),
+      label: z.string().min(1),
+    })).default([]),
   }).superRefine((post, context) => {
     if (post.status !== 'published') return;
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.slug)) {

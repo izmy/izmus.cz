@@ -8,7 +8,7 @@ const { post, detail = false } = Astro.props;
 const memberships = (await getCollection('series')).filter((series) =>
   series.data.entries.some((entry) => entry.url === `/${post.data.slug}/`)
 );
-const external = post.data.external;
+const external = post.data.external.length > 0;
 const externalLabel = 'Externí';
 ---
 {memberships.length > 0 && (

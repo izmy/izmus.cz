@@ -37,7 +37,7 @@ A fresh checkout displays an empty site. Keep images beside their MDX files. The
 
 MDX supports `Image`, `YouTube`, `Vimeo`, and `Instagram` components. Import local images and pass them to `Image`. The optional `coverImage` supplies article metadata.
 
-Series link to articles through their `entries`. External work uses the `external` frontmatter object (`type`, `publisher`, `url`). Add its links to the article with the `ExternalArticleLinks` MDX component.
+Series link to articles through their `entries`. External work uses the `external` frontmatter array (`type`, `publisher`, `url`, `label`); links appear automatically below the article.
 
 ## Project layout
 

@@ -183,14 +183,18 @@ test('drafts and hidden articles are excluded and external links keep their dest
     }
     await assert.rejects(access(new URL(`${data.slug}/index.html`, output)));
   }
-  for (const post of published.filter(({ data }) => data.external)) {
+  for (const post of published) {
+    const external = post.data.external ?? [];
     const page = await readPage(`${post.data.slug}/index.html`);
     const badges = findAll(page, (node) => hasClass(node, 'post-context-external'));
-    assert.equal(badges.length, 1);
-    assert.equal(badges[0].tagName, 'span');
-    assert.equal(text(badges[0]).trim(), 'Externí');
+    assert.equal(badges.length, external.length > 0 ? 1 : 0);
+    if (badges.length) {
+      assert.equal(badges[0].tagName, 'span');
+      assert.equal(text(badges[0]).trim(), 'Externí');
+    }
     const links = findAll(page, (node) => node.tagName === 'a' && hasClass(node, 'article-source-link'));
-    assert(links.some((node) => attr(node, 'href') === new URL(post.data.external.url).href));
+    assert.deepEqual(links.map((node) => attr(node, 'href')), external.map((link) => new URL(link.url).href));
+    assert.deepEqual(links.map((node) => text(node).trim()), external.map((link) => link.label));
     for (const link of links) {
       assert.equal(attr(link, 'target'), '_blank');
       assert.equal(attr(link, 'rel'), 'noopener noreferrer');

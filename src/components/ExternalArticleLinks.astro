@@ -2,7 +2,7 @@
 import ExternalLinkIcon from '../assets/icons/external-link.svg';
 
 type Link = { href: string; label: string };
-interface Props { links: [Link, ...Link[]]; }
+interface Props { links: Link[]; }
 if (!Astro.props.links.length) throw new Error('ExternalArticleLinks requires at least one link.');
 const links = Astro.props.links.map(({ href, label }) => {
   const url = new URL(href);
