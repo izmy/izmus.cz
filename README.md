@@ -22,7 +22,7 @@ npm run build
 npm run verify
 ```
 
-Run tests after building: they check the generated pages as well as content handling and interactive behavior. Static output goes to `dist/`, including optimized images.
+Run tests after building: they check the generated pages as well as content handling and interactive behavior. Static output goes to `dist/`, including optimized images and social previews.
 
 ## Content
 
@@ -43,6 +43,6 @@ Series link to articles through their `entries`. External work uses the `externa
 
 - `src/pages/` — routes and static endpoints.
 - `src/components/` and `src/layouts/` — shared interface and page layout.
-- `src/lib/` — content utilities and metadata.
+- `src/lib/` — content utilities, metadata, and social image generation.
 - `src/assets/` and `src/style.css` — shared assets and styles.
 - `public/` — files copied directly to the build, including licenses and Apache’s `.htaccess`.

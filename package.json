@@ -17,8 +17,11 @@
     "@astrojs/check": "^0.9.12",
     "@astrojs/markdown-satteri": "^0.4.5",
     "@astrojs/mdx": "^8.1.1",
+    "@types/node": "^24.19.2",
     "astro": "^7.4.2",
+    "fontkitten": "^1.0.3",
     "parse5": "^8.0.1",
+    "sharp": "^0.35.5",
     "typescript": "^6.0.3",
     "yaml": "2.9.1"
   },

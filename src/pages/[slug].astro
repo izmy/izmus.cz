@@ -14,6 +14,7 @@ import Vimeo from '../components/media/Vimeo.astro';
 import Instagram from '../components/media/Instagram.astro';
 import { excerpt, formatDate, getPublishedPosts } from '../lib/posts';
 import { articleStructuredData } from '../lib/structured-data';
+import { articleSocialImagePath } from '../lib/social-image';
 
 export const getStaticPaths = (async () => {
   const posts = await getPublishedPosts();
@@ -30,7 +31,7 @@ const description = excerpt(post.body, 240);
 const firstImage = post.data.coverImage ? await getImage({ src: post.data.coverImage, format: 'webp' }) : undefined;
 const structuredData = articleStructuredData(post, Astro.site!, description, firstImage?.src);
 ---
-<BaseLayout title={`${post.data.title} — izmus.cz`} description={description} structuredData={structuredData} socialType="article" detail>
+<BaseLayout title={`${post.data.title} — izmus.cz`} description={description} structuredData={structuredData} socialType="article" socialImage={{ src: articleSocialImagePath(post.data), alt: `${post.data.title} — izmus.cz` }} detail>
   <div class="article-detail">
     <article>
       <header class="article-heading">

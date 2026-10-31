@@ -4,6 +4,7 @@ import { access, readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { parse } from 'parse5';
 import YAML from 'yaml';
+import sharp from 'sharp';
 
 const root = new URL('../', import.meta.url);
 const output = new URL('dist/', root);
@@ -202,8 +203,9 @@ test('drafts and hidden articles are excluded and external links keep their dest
   }
 });
 
-test('shared social image exists and page metadata keeps each page title and description', async () => {
-  const images = new Set();
+test('articles have individual social previews while general pages share the site image', async () => {
+  const generalImages = new Set();
+  const articleImages = new Set();
   for (const name of [...listingNames, 'archiv/index.html', 'kontakt/index.html', 'serie/index.html', ...seriesNames, ...articleNames]) {
     const page = await readPage(name);
     const meta = (key) => attr(findAll(page, (node) => node.tagName === 'meta' && (attr(node, 'property') === key || attr(node, 'name') === key))[0], 'content');
@@ -220,9 +222,23 @@ test('shared social image exists and page metadata keeps each page title and des
     assert.equal(image.origin, 'https://izmus.cz');
     assert.equal(new URL(meta('og:url')).origin, image.origin);
     await access(new URL(image.pathname.slice(1), output));
-    images.add(image.href);
+    if (articleNames.includes(name)) {
+      assert(image.pathname.startsWith(`/og/${name.replace('/index.html', '')}-`));
+      assert.equal(meta('og:image:alt'), meta('og:title'));
+      const metadata = await sharp(new URL(image.pathname.slice(1), output).pathname).metadata();
+      assert.equal(metadata.format, 'jpeg');
+      assert.equal(metadata.width, 1200);
+      assert.equal(metadata.height, 630);
+      articleImages.add(image.href);
+    } else generalImages.add(image.href);
   }
-  assert.equal(images.size, 1);
+  assert.equal(generalImages.size, 1);
+  assert.equal(articleImages.size, published.length);
+  const generatedImages = await readdir(new URL('og/', output)).catch((error) => {
+    if (error.code === 'ENOENT' && published.length === 0) return [];
+    throw error;
+  });
+  assert.equal(generatedImages.length, published.length);
 });
 
 test('output is static, with local styles and inline controls', async () => {
