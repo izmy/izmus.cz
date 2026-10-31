@@ -29,7 +29,7 @@ Run tests after building: they check the generated pages as well as content hand
 Articles, series, and their images are kept locally and excluded from Git until they are ready for publication:
 
 ```text
-src/content/posts/<name>/<name>.mdx
+src/content/posts/<name>/index.mdx
 src/content/series/<name>/<name>.mdx
 ```
 

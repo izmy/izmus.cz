@@ -31,7 +31,7 @@ async function readSources(collection) {
 }
 const sources = await readSources('posts');
 const published = sources.filter(({ data }) => data.status === 'published')
-  .sort((a, b) => b.data.publishedAt.localeCompare(a.data.publishedAt));
+  .sort((a, b) => Date.parse(b.data.publishedAt) - Date.parse(a.data.publishedAt));
 const series = (await readSources('series')).sort((a, b) =>
   (a.data.order ?? 0) - (b.data.order ?? 0) || a.data.title.localeCompare(b.data.title, 'cs'));
 const listingNames = Array.from({ length: Math.max(1, Math.ceil(published.length / 10)) }, (_, index) => index === 0 ? 'index.html' : `strana/${index + 1}/index.html`);

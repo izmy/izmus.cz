@@ -1,17 +1,10 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { selectPublishedPosts } from './post-collection';
 
 export type PublishedPost = CollectionEntry<'posts'> & { data: { publishedAt: string } };
 
 export async function getPublishedPosts(): Promise<PublishedPost[]> {
-  const entries = await getCollection('posts');
-  const posts = entries.filter((post): post is PublishedPost => post.data.status === 'published' && post.data.publishedAt !== null)
-    .sort((a, b) => b.data.publishedAt.localeCompare(a.data.publishedAt));
-  const slugs = new Set<string>();
-  for (const post of posts) {
-    if (slugs.has(post.data.slug)) throw new Error(`Duplicate article slug: ${post.data.slug}`);
-    slugs.add(post.data.slug);
-  }
-  return posts;
+  return selectPublishedPosts(await getCollection('posts'));
 }
 
 export const postUrl = (post: PublishedPost) => `/${post.data.slug}/`;
