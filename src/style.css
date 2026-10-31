@@ -372,16 +372,11 @@ a:focus-visible { outline: 2px solid var(--acid); outline-offset: 6px; }
 .entry-link > .entry-category { margin: 0 0 12px; }
 .entry-link > .entry-date { margin-top: 12px; }
 .entry-link > .entry-excerpt { margin-top: 12px; }
-.post-context { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .post-context-badge { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 6px 9px; border: 1px solid var(--line); color: var(--muted); font: 11px/1.5 'SFMono-Regular', Consolas, monospace; }
-.post-context-badge svg { flex-shrink: 0; color: var(--acid); }
 .post-context-badge span { overflow-wrap: anywhere; }
 .post-context-external { position: absolute; z-index: 1; top: 0; right: 0; border-color: var(--acid); background: var(--acid); color: var(--bg); }
 .entry-link:has(.post-context-external) > .entry-category,
 .article-heading:has(.post-context-external) > .entry-category { padding-right: 78px; }
-.post-context-detail { margin-top: 18px; }
-.post-context-detail a:hover { border-color: var(--acid); color: var(--acid); }
-.post-context-detail a:focus-visible { outline: 2px solid var(--acid); outline-offset: 3px; }
 .entry h2 {
   margin: 0;
   font-family: 'Space Grotesk', Arial, sans-serif;
@@ -570,13 +565,23 @@ footer a:hover { color: var(--acid); }
 .social-quote .media-label { color: var(--acid); text-transform: uppercase; }
 .social-quote blockquote { margin: 16px 0; padding: 0; border: 0; }
 .social-quote > a { font-size: .85em; }
+.article-series { display: grid; gap: 12px; margin: 36px 20px 0; }
+.article-series-link { display: flex; align-items: center; gap: 18px; padding: 20px; border: 1px solid var(--line); background: var(--surface); transition: border-color .18s; }
+.article-series-link > svg { flex-shrink: 0; color: var(--acid); }
+.article-series-text { display: grid; gap: 6px; min-width: 0; }
+.article-series-label { color: var(--muted); font: 11px/1.5 monospace; text-transform: uppercase; letter-spacing: .06em; }
+.article-series-text strong { font: 700 22px/1.25 'Space Grotesk', Arial, sans-serif; overflow-wrap: anywhere; }
+.article-series-arrow { margin-left: auto; color: var(--acid); font-size: 26px; transition: transform .18s; }
+.article-series-link:is(:hover, :focus-visible) { border-color: var(--acid); }
+.article-series-link:is(:hover, :focus-visible) strong { color: var(--acid); }
+.article-series-link:is(:hover, :focus-visible) .article-series-arrow { transform: translateX(4px); }
 .article-tags { margin: 32px 20px 0; }
 .article-tags-label { display: block; margin-bottom: 12px; color: var(--muted); font: 11px/1.5 monospace; text-transform: uppercase; letter-spacing: .06em; }
 .article-tags ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .article-tags a { display: block; padding: 5px 10px; border: 1px solid var(--line); color: var(--body-text); font: 13px/1.5 Arial, sans-serif; overflow-wrap: anywhere; }
 .article-tags a:hover { color: var(--acid); border-color: var(--acid); }
 .article-tags a:focus-visible { outline: 2px solid var(--acid); outline-offset: 3px; }
-.article-neighbors { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--line); }
+.article-neighbors { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--line); }
 .article-neighbors a { display: flex; flex-direction: column; gap: 12px; }
 .article-neighbors span { color: var(--muted); }
 .article-neighbors strong { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 19px; line-height: 1.35; }
@@ -623,8 +628,8 @@ footer a:hover { color: var(--acid); }
   .article-detail { padding-top: 28px; padding-bottom: 44px; }
   .article-heading { padding: 24px 18px; }
   .article-body { padding: 16px 4px 0; line-height: 1.75; }
-  .article-tags { margin-inline: 4px; }
-  .article-neighbors { gap: 24px; margin-top: 40px; }
+  .article-tags, .article-series { margin-inline: 4px; }
+  .article-neighbors { gap: 24px; margin-top: 24px; }
   .article-neighbors strong { font-size: 16px; }
   .article-neighbors span { font-size: 10px; }
   .social-quote { padding: 18px; }

@@ -1,0 +1,25 @@
+---
+import { getCollection } from 'astro:content';
+import SeriesIcon from '../assets/icons/series.svg';
+import type { PublishedPost } from '../lib/posts';
+
+interface Props { post: PublishedPost; }
+const { post } = Astro.props;
+const memberships = (await getCollection('series')).filter((series) =>
+  series.data.entries.some((entry) => entry.url === `/${post.data.slug}/`)
+);
+---
+{memberships.length > 0 && (
+  <nav class="article-series" aria-label="Série článku">
+    {memberships.map((series) => (
+      <a class="article-series-link" href={`/serie/${series.data.slug}/`}>
+        <SeriesIcon width="24" height="24" aria-hidden="true" />
+        <span class="article-series-text">
+          <span class="article-series-label">Součást série</span>
+          <strong>{series.data.title}</strong>
+        </span>
+        <span class="article-series-arrow" aria-hidden="true">→</span>
+      </a>
+    ))}
+  </nav>
+)}

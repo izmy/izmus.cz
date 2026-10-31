@@ -1,31 +1,11 @@
 ---
-import { getCollection } from 'astro:content';
-import SeriesIcon from '../assets/icons/series.svg';
 import type { PublishedPost } from '../lib/posts';
 
-interface Props { post: PublishedPost; detail?: boolean; }
-const { post, detail = false } = Astro.props;
-const memberships = (await getCollection('series')).filter((series) =>
-  series.data.entries.some((entry) => entry.url === `/${post.data.slug}/`)
-);
+interface Props { post: PublishedPost; }
+const { post } = Astro.props;
 const external = post.data.external.length > 0;
 const externalLabel = 'Externí';
 ---
-{memberships.length > 0 && (
-  <span class:list={['post-context', { 'post-context-detail': detail }]}>
-    {memberships.map((series) => detail ? (
-      <a class="post-context-badge" href={`/serie/${series.data.slug}/`}>
-        <SeriesIcon width="15" height="15" aria-hidden="true" />
-        <span>Série · {series.data.title}</span>
-      </a>
-    ) : (
-      <span class="post-context-badge">
-        <SeriesIcon width="15" height="15" aria-hidden="true" />
-        <span>Série · {series.data.title}</span>
-      </span>
-    ))}
-  </span>
-)}
 {external && (
   <span class="post-context-badge post-context-external">
     <span>{externalLabel}</span>

@@ -5,6 +5,7 @@ import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostNavigation from '../components/PostNavigation.astro';
 import PostContext from '../components/PostContext.astro';
+import ArticleSeries from '../components/ArticleSeries.astro';
 import ArticleLink from '../components/ArticleLink.astro';
 import ExternalArticleLinks from '../components/ExternalArticleLinks.astro';
 import ArticleImage from '../components/media/ArticleImage.astro';
@@ -43,7 +44,7 @@ const structuredData = articleStructuredData(post, Astro.site!, description, fir
         </p>
         <h1 class="article-title">{post.data.title}</h1>
         <time class="entry-date" datetime={post.data.publishedAt}>{formatDate(post.data.publishedAt)}</time>
-        <PostContext post={post} detail />
+        <PostContext post={post} />
       </header>
       <div class="article-body" id="article-body">
         <Content components={{ Image: ArticleImage, YouTube, Vimeo, Instagram, a: ArticleLink }} />
@@ -51,12 +52,13 @@ const structuredData = articleStructuredData(post, Astro.site!, description, fir
           <ExternalArticleLinks links={post.data.external.map(({ url, label }) => ({ href: url, label }))} />
         )}
       </div>
+      <ArticleSeries post={post} />
       {post.data.tags.length > 0 && (
-        <nav class="article-tags" aria-label="Štítky článku">
-          <span class="article-tags-label">Štítky</span>
+        <nav class="article-tags" aria-label="Tagy článku">
+          <span class="article-tags-label">Tagy</span>
           <ul>
             {post.data.tags.map((tag) => (
-              <li><a href={`/archiv/?q=${encodeURIComponent(tag)}`} rel="tag" aria-label={`Hledat štítek ${tag} v archivu`}>{tag}</a></li>
+              <li><a href={`/archiv/?q=${encodeURIComponent(tag)}`} rel="tag" aria-label={`Hledat tag ${tag} v archivu`}>{tag}</a></li>
             ))}
           </ul>
         </nav>

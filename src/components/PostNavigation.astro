@@ -4,6 +4,6 @@ interface Props { older?: PublishedPost; newer?: PublishedPost; }
 const { older, newer } = Astro.props;
 ---
 <nav class="article-neighbors" aria-label="Další články">
-  {older ? <a href={postUrl(older)}><span>← Starší článek</span><strong>{older.data.title}</strong></a> : <span></span>}
-  {newer ? <a href={postUrl(newer)}><span>Novější článek →</span><strong>{newer.data.title}</strong></a> : <span></span>}
+  {newer ? <a href={postUrl(newer)}><span>← Novější článek</span><strong>{newer.data.title}</strong></a> : <span></span>}
+  {older ? <a href={postUrl(older)}><span>Starší článek →</span><strong>{older.data.title}</strong></a> : <span></span>}
 </nav>

@@ -118,7 +118,7 @@ test('series lists available entries and keeps local and external navigation dis
       if (href.startsWith('/')) {
         await access(new URL(outputForLink(href), output));
         const article = await readPage(outputForLink(href));
-        assert(findAll(article, (node) => node.tagName === 'a' && hasClass(node, 'post-context-badge') && attr(node, 'href') === `/serie/${item.data.slug}/`).length > 0);
+        assert(findAll(article, (node) => node.tagName === 'a' && hasClass(node, 'article-series-link') && attr(node, 'href') === `/serie/${item.data.slug}/`).length > 0);
       } else assert.equal(attr(link, 'rel'), 'noopener noreferrer');
     }
   }
