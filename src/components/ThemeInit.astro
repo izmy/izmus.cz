@@ -11,14 +11,25 @@
       if (valid(saved)) preference = saved;
     } catch { /* The switch also works when storage is unavailable. */ }
 
-    const apply = () => {
+    let themeTransition;
+    const apply = (animate = false) => {
       const theme = preference || (system.matches ? 'solarpunk' : 'cyberpunk');
-      root.dataset.theme = theme;
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'solarpunk' ? '#f5f2e8' : '#0d0914');
-      document.querySelectorAll('[data-theme-choice]').forEach((button) => {
-        button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
-      });
-      document.querySelectorAll('.theme-switch').forEach((control) => { control.hidden = false; });
+      const update = () => {
+        root.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'solarpunk' ? '#f5f2e8' : '#0d0914');
+        document.querySelectorAll('[data-theme-choice]').forEach((button) => {
+          button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
+        });
+        document.querySelectorAll('.theme-switch').forEach((control) => { control.hidden = false; });
+      };
+      if (animate === true && root.dataset.theme !== theme && document.startViewTransition
+          && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        themeTransition?.skipTransition();
+        themeTransition = document.startViewTransition(update);
+        themeTransition.finished.catch(() => {});
+      } else {
+        update();
+      }
     };
 
     apply();
@@ -28,13 +39,13 @@
       if (!button || !valid(button.dataset.themeChoice)) return;
       preference = button.dataset.themeChoice;
       try { localStorage.setItem(key, preference); } catch { /* Keep the choice for this page. */ }
-      apply();
+      apply(true);
     });
-    system.addEventListener('change', () => { if (!preference) apply(); });
+    system.addEventListener('change', () => { if (!preference) apply(true); });
     window.addEventListener('storage', (event) => {
       if (event.key === key || event.key === null) {
         preference = valid(event.newValue) ? event.newValue : null;
-        apply();
+        apply(true);
       }
     });
   })();

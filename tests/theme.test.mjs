@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 const component = await readFile(new URL('../src/components/ThemeInit.astro', import.meta.url), 'utf8');
 const script = component.match(/<script\b[^>]*>([\s\S]*?)<\/script>/)[1];
 
-function browser({ light = false, saved = null, blockedStorage = false } = {}) {
+function browser({ light = false, saved = null, blockedStorage = false, viewTransitions = false, reducedMotion = false } = {}) {
   const events = {};
   const windowEvents = {};
   let systemChange;
@@ -21,16 +21,23 @@ function browser({ light = false, saved = null, blockedStorage = false } = {}) {
   const meta = new Element();
   const system = { matches: light, addEventListener: (_, fn) => { systemChange = fn; } };
   const storage = new Map(saved === null ? [] : [['izmus-theme', saved]]);
+  const transitions = [];
   runInNewContext(script, {
     Element,
     document: {
       documentElement: root,
+      startViewTransition: viewTransitions ? (update) => {
+        update();
+        const transition = { skipped: false, skipTransition() { this.skipped = true; }, finished: Promise.resolve() };
+        transitions.push(transition);
+        return transition;
+      } : undefined,
       querySelector: () => meta,
       querySelectorAll: (selector) => selector === '[data-theme-choice]' ? buttons : [control],
       addEventListener: (name, fn) => { events[name] = fn; },
     },
     window: {
-      matchMedia: () => system,
+      matchMedia: (query) => query === '(prefers-reduced-motion: reduce)' ? { matches: reducedMotion } : system,
       addEventListener: (name, fn) => { windowEvents[name] = fn; },
     },
     localStorage: {
@@ -40,6 +47,7 @@ function browser({ light = false, saved = null, blockedStorage = false } = {}) {
   });
   return {
     root, buttons, control, meta, storage,
+    transitions,
     ready: () => events.DOMContentLoaded(),
     click: (theme) => events.click({ target: buttons.find((button) => button.dataset.themeChoice === theme) }),
     system: (light) => { system.matches = light; systemChange(); },
@@ -56,6 +64,24 @@ test('system preference is applied before page content and follows system change
   page.system(false);
   assert.equal(page.root.dataset.theme, 'cyberpunk');
   assert.equal(page.meta.attributes.content, '#0d0914');
+});
+
+test('theme crossfades only on changes, skips interrupted transitions and respects reduced motion', () => {
+  const page = browser({ light: true, viewTransitions: true });
+  page.ready();
+  page.click('solarpunk');
+  assert.equal(page.transitions.length, 0);
+  page.click('cyberpunk');
+  assert.equal(page.transitions.length, 1);
+  assert.equal(page.root.dataset.theme, 'cyberpunk');
+  page.click('solarpunk');
+  assert.equal(page.transitions.length, 2);
+  assert.equal(page.transitions[0].skipped, true);
+  assert.equal(page.root.dataset.theme, 'solarpunk');
+  const reduced = browser({ viewTransitions: true, reducedMotion: true });
+  reduced.click('solarpunk');
+  assert.equal(reduced.transitions.length, 0);
+  assert.equal(reduced.root.dataset.theme, 'solarpunk');
 });
 
 test('manual choice is saved, survives navigation and takes priority over the system', () => {

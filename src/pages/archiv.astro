@@ -17,7 +17,7 @@ const years = [...new Set(rows.map((row) => row.year))];
     <p class="visually-hidden" data-archive-results role="status" aria-live="polite" aria-atomic="true">{posts.length} článků</p>
     {posts.length > 0 && <form class="archive-search-form" role="search" aria-label="Hledání článků" hidden>
       <label class="archive-search">Hledat v archivu
-        <input type="search" name="q" placeholder="Název, rok, kategorie nebo štítek…" autocomplete="off" />
+        <input type="search" name="q" placeholder="Název, rok, kategorie nebo tag…" autocomplete="off" />
       </label>
     </form>}
     {posts.length === 0 && <p class="content-empty">Archiv je zatím prázdný.</p>}
@@ -89,10 +89,10 @@ const years = [...new Set(rows.map((row) => row.year))];
   li a { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding: 16px 0; }
   li:nth-child(1 of :not([hidden])) a { padding-top: 0; }
   li:nth-last-child(1 of :not([hidden])) a { padding-bottom: 0; }
-  time { white-space: nowrap; color: var(--muted); font: 12px/1.5 monospace; }
-  .archive-entry-title { font: 700 clamp(17px, 1.8vw, 21px)/1.4 'Space Grotesk', sans-serif; overflow-wrap: anywhere; }
-  .archive-category { max-width: 140px; color: var(--muted); font: 10px/1.5 monospace; }
-  li a:hover .archive-entry-title { color: var(--acid); }
+  time { white-space: nowrap; color: var(--muted); font: 12px/1.5 monospace; font-variant-numeric: lining-nums tabular-nums; }
+  .archive-entry-title { font: 700 clamp(17px, 1.8vw, 21px)/1.4 'Space Grotesk', sans-serif; overflow-wrap: anywhere; transition: color .18s ease-out; }
+  .archive-category { max-width: 140px; color: var(--muted); font: 11px/1.5 monospace; }
+  li a:is(:hover, :focus-visible) .archive-entry-title { color: var(--acid); }
   .archive-empty { padding: 36px 0; color: var(--muted); text-align: center; }
   [hidden] { display: none !important; }
   @media (max-width: 650px) {
