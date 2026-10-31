@@ -30,7 +30,7 @@ const description = excerpt(post.body, 240);
 const firstImage = post.data.coverImage ? await getImage({ src: post.data.coverImage, format: 'webp' }) : undefined;
 const structuredData = articleStructuredData(post, Astro.site!, description, firstImage?.src);
 ---
-<BaseLayout title={`${post.data.title} — izmus.cz`} description={description} structuredData={structuredData} detail>
+<BaseLayout title={`${post.data.title} — izmus.cz`} description={description} structuredData={structuredData} socialType="article" detail>
   <div class="article-detail">
     <article>
       <header class="article-heading">

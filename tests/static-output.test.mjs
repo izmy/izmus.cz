@@ -202,6 +202,29 @@ test('drafts and hidden articles are excluded and external links keep their dest
   }
 });
 
+test('shared social image exists and page metadata keeps each page title and description', async () => {
+  const images = new Set();
+  for (const name of [...listingNames, 'archiv/index.html', 'kontakt/index.html', 'serie/index.html', ...seriesNames, ...articleNames]) {
+    const page = await readPage(name);
+    const meta = (key) => attr(findAll(page, (node) => node.tagName === 'meta' && (attr(node, 'property') === key || attr(node, 'name') === key))[0], 'content');
+    assert.equal(meta('og:title'), text(findAll(page, (node) => node.tagName === 'title')[0]));
+    assert.equal(meta('twitter:title'), meta('og:title'));
+    assert.equal(meta('og:description'), meta('description'));
+    assert.equal(meta('twitter:description'), meta('description'));
+    assert.equal(meta('og:type'), articleNames.includes(name) ? 'article' : 'website');
+    assert.equal(meta('twitter:card'), 'summary_large_image');
+    assert.equal(meta('og:image'), meta('twitter:image'));
+    assert.equal(meta('og:image:width'), '1200');
+    assert.equal(meta('og:image:height'), '630');
+    const image = new URL(meta('og:image'));
+    assert.equal(image.origin, 'https://izmus.cz');
+    assert.equal(new URL(meta('og:url')).origin, image.origin);
+    await access(new URL(image.pathname.slice(1), output));
+    images.add(image.href);
+  }
+  assert.equal(images.size, 1);
+});
+
 test('output is static, with local styles and inline controls', async () => {
   for (const name of [...listingNames, 'archiv/index.html', '404.html', 'kontakt/index.html', 'serie/index.html', ...seriesNames, ...articleNames]) {
     const page = await readPage(name);

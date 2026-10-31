@@ -2,6 +2,7 @@
 import faviconSvg from '../assets/favicon/favicon.svg?url';
 import faviconIco from '../assets/favicon/favicon.ico?url';
 import appleTouchIcon from '../assets/favicon/apple-touch-icon.png?url';
+import shareImage from '../assets/social/share-card.jpg?url';
 import Logo from '../components/Logo.astro';
 import SignalDivider from '../components/divider/SignalDivider.astro';
 import ThemeSwitch from '../components/ThemeSwitch.astro';
@@ -17,6 +18,7 @@ interface Props {
   detail?: boolean;
   section?: 'articles' | 'series' | 'archive' | 'contact';
   structuredData?: JsonLd;
+  socialType?: 'website' | 'article';
 }
 const {
   title = 'izmus.cz — osobní prostor Jaroslava Hrácha',
@@ -24,7 +26,11 @@ const {
   detail = false,
   section = 'articles',
   structuredData,
+  socialType = 'website',
 } = Astro.props;
+const shareImageUrl = new URL(shareImage, Astro.site!).href;
+const pageUrl = new URL(Astro.url.pathname, Astro.site!).href;
+const shareImageAlt = 'izmus.cz — osobní prostor Jaroslava Hrácha';
 const jsonLd = structuredData ?? (Astro.url.pathname === '/' ? websiteStructuredData(Astro.site!, description) : undefined);
 const currentYear = new Intl.DateTimeFormat('cs-CZ', {
   year: 'numeric',
@@ -43,6 +49,22 @@ const currentYear = new Intl.DateTimeFormat('cs-CZ', {
     <ThemeInit />
     <meta name="description" content={description} />
     <title>{title}</title>
+    <meta property="og:site_name" content="izmus.cz" />
+    <meta property="og:locale" content="cs_CZ" />
+    <meta property="og:type" content={socialType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={shareImageUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={shareImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareImageUrl} />
+    <meta name="twitter:image:alt" content={shareImageAlt} />
     {jsonLd && <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
   </head>
   <body class:list={{ 'detail-page': detail }}>
