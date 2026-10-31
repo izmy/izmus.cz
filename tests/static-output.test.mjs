@@ -195,7 +195,7 @@ test('drafts and hidden articles are excluded and external links keep their dest
     }
     const links = findAll(page, (node) => node.tagName === 'a' && hasClass(node, 'article-source-link'));
     assert.deepEqual(links.map((node) => attr(node, 'href')), external.map((link) => new URL(link.url).href));
-    assert.deepEqual(links.map((node) => text(node).trim()), external.map((link) => link.label));
+    assert.deepEqual(links.map((node) => text(node).trim().replaceAll('\u00a0', ' ')), external.map((link) => link.label.replaceAll('\u00a0', ' ')));
     for (const link of links) {
       assert.equal(attr(link, 'target'), '_blank');
       assert.equal(attr(link, 'rel'), 'noopener noreferrer');

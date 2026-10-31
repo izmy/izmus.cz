@@ -2,6 +2,9 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { postEntryId } from './lib/post-collection';
+import { nonBreakingSpaces } from './lib/typography';
+
+const typographicText = z.string().min(1).transform(nonBreakingSpaces);
 
 const posts = defineCollection({
   loader: glob({
@@ -10,7 +13,7 @@ const posts = defineCollection({
     generateId: ({ entry }) => postEntryId(entry),
   }),
   schema: ({ image }) => z.object({
-    title: z.string().min(1),
+    title: typographicText,
     slug: z.string(),
     status: z.enum(['published', 'draft', 'hidden']),
     publishedAt: z.string().nullable(),
@@ -22,7 +25,7 @@ const posts = defineCollection({
       type: z.enum(['television', 'article']),
       publisher: z.string().min(1),
       url: z.url({ protocol: /^https$/ }),
-      label: z.string().min(1),
+      label: typographicText,
     })).default([]),
   }).superRefine((post, context) => {
     if (post.status !== 'published') return;
@@ -43,13 +46,13 @@ const series = defineCollection({
   }),
   schema: z.object({
     slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-    title: z.string().min(1),
-    description: z.string().min(1),
+    title: typographicText,
+    description: typographicText,
     category: z.string().min(1),
     order: z.number().int().default(0),
     entries: z.array(z.object({
       year: z.number().int().optional(),
-      title: z.string().min(1),
+      title: typographicText,
       url: z.union([
         z.url({ protocol: /^https$/ }),
         z.string().regex(/^\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/),

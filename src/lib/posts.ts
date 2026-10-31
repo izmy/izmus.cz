@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { selectPublishedPosts } from './post-collection';
+import { nonBreakingSpaces } from './typography';
 
 export type PublishedPost = CollectionEntry<'posts'> & { data: { publishedAt: string } };
 
@@ -26,7 +27,7 @@ export function excerpt(body: string = '', maxLength: number = Infinity): string
   const paragraph = body.trim().split(/\r?\n\s*\r?\n/)
     .find((block) => !/^(?:#|<|!\[|import\s|export\s)/.test(block.trim()) && plainText(block));
   const text = plainText(paragraph || '');
-  return text.length <= maxLength ? text : `${text.slice(0, maxLength).replace(/\s+\S*$/, '').trimEnd()}…`;
+  return nonBreakingSpaces(text.length <= maxLength ? text : `${text.slice(0, maxLength).replace(/\s+\S*$/, '').trimEnd()}…`);
 }
 
 export function mediaUrl(value: string): string {
