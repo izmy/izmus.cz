@@ -26,14 +26,14 @@ Run tests after building: they check the generated pages as well as content hand
 
 ## Content
 
-Articles, series, and their images are kept locally and excluded from Git until they are ready for publication:
+Articles, series, and their images are tracked in Git:
 
 ```text
 src/content/posts/<name>/index.mdx
 src/content/series/<name>/<name>.mdx
 ```
 
-A fresh checkout displays an empty site. Keep images beside their MDX files. The frontmatter `slug` determines the article URL; only posts with `status: published` are listed. Content schemas are defined in `src/content.config.ts`. Czech nonbreaking spaces are applied automatically when rendering article text, headings, and excerpts.
+Keep images beside their MDX files. The frontmatter `slug` determines the article URL; only posts with `status: published` are listed. Content schemas are defined in `src/content.config.ts`. Czech nonbreaking spaces are applied automatically when rendering article text, headings, and excerpts.
 
 MDX supports `Image`, `YouTube`, `Vimeo`, and `Instagram` components. Import local images and pass them to `Image`. The optional `coverImage` supplies article metadata.
 
