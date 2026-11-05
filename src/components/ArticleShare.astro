@@ -1,0 +1,119 @@
+---
+import XIcon from '../assets/icons/x.svg';
+import LinkedInIcon from '../assets/icons/linkedin.svg';
+import FacebookIcon from '../assets/icons/facebook.svg';
+import BlueskyIcon from '../assets/icons/bluesky.svg';
+
+interface Props { title: string; url: string; }
+const { title, url } = Astro.props;
+const networks = [
+  { name: 'Facebook', Icon: FacebookIcon, href: `https://www.facebook.com/sharer/sharer.php?${new URLSearchParams({ u: url })}` },
+  { name: 'X', Icon: XIcon, href: `https://x.com/intent/tweet?${new URLSearchParams({ text: title, url })}` },
+  { name: 'Bluesky', Icon: BlueskyIcon, href: `https://bsky.app/intent/compose?${new URLSearchParams({ text: `${title} ${url}` })}` },
+  { name: 'LinkedIn', Icon: LinkedInIcon, href: `https://www.linkedin.com/sharing/share-offsite/?${new URLSearchParams({ url })}` },
+];
+---
+<div class="article-share" data-article-share data-url={url}>
+  <span class="share-label">Sdílej</span>
+  <div class="share-actions" role="group" aria-label="Sdílet článek">
+    {networks.map(({ name, Icon, href }) => (
+      <a class="share-action" href={href} target="_blank" rel="noopener noreferrer" aria-label={`Sdílet na ${name} (otevře se v novém okně)`} data-tooltip={`Sdílet na ${name}`}>
+        <Icon width="20" height="20" aria-hidden="true" />
+      </a>
+    ))}
+    <button class="share-action" type="button" data-share-copy aria-label="Kopírovat odkaz" data-tooltip="Kopírovat odkaz" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="20" height="20" aria-hidden="true"><path d="M8 8h12v13H8zM16 8V3H3v13h5" /></svg>
+    </button>
+  </div>
+  <p class="share-status" role="status" aria-live="polite" aria-atomic="true"></p>
+  <label class="share-fallback" hidden>
+    Odkaz ke zkopírování
+    <input type="url" readonly value={url} />
+  </label>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-article-share]').forEach((panel) => {
+    const copy = panel.querySelector<HTMLButtonElement>('[data-share-copy]')!;
+    const status = panel.querySelector<HTMLElement>('.share-status')!;
+    const fallback = panel.querySelector<HTMLElement>('.share-fallback')!;
+    const input = fallback.querySelector<HTMLInputElement>('input')!;
+    const url = panel.dataset.url!;
+    let reset: ReturnType<typeof setTimeout>;
+    const announce = (message: string) => {
+      clearTimeout(reset);
+      status.textContent = message;
+      reset = setTimeout(() => {
+        status.textContent = '';
+        copy.dataset.tooltip = 'Kopírovat odkaz';
+        delete copy.dataset.copied;
+      }, 3000);
+    };
+    const manualCopy = () => {
+      copy.dataset.tooltip = 'Kopírovat odkaz';
+      delete copy.dataset.copied;
+      fallback.hidden = false;
+      input.focus();
+      input.select();
+      announce('Odkaz můžete zkopírovat z pole níže.');
+    };
+
+    copy.hidden = false;
+
+    copy.addEventListener('pointerleave', (event) => {
+      if (event.pointerType !== 'touch') delete copy.dataset.copied;
+    });
+
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        fallback.hidden = true;
+        copy.dataset.tooltip = 'Zkopírováno';
+        copy.dataset.copied = 'true';
+        announce('Zkopírováno');
+      } catch {
+        manualCopy();
+      }
+    });
+
+  });
+</script>
+
+<style>
+  .article-share { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin: 32px 20px 0; }
+  .share-label { color: var(--muted); font: 11px/1.5 monospace; text-transform: uppercase; letter-spacing: .06em; }
+  button[hidden], .share-fallback[hidden] { display: none; }
+  .share-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .share-action {
+    position: relative; display: inline-flex; align-items: center; gap: 9px;
+    justify-content: center; width: 44px; height: 44px; padding: 12px; text-decoration: none; border: 0; border-radius: 0;
+    background: transparent; color: var(--muted); cursor: pointer;
+    font: 12px/1.5 monospace; letter-spacing: .04em; text-transform: uppercase;
+    transition: color .18s ease-out;
+  }
+  .share-action::after {
+    content: attr(data-tooltip); position: absolute; z-index: 2;
+    top: 100%; left: 50%; transform: translate(-50%, -3px);
+    padding: 6px 9px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--text);
+    font: 12px/1.5 Arial, sans-serif; letter-spacing: 0; text-transform: none;
+    white-space: nowrap; opacity: 0; visibility: hidden;
+    transition: opacity .15s ease-out, transform .15s ease-out, visibility .15s;
+  }
+  .share-action:first-child::after { left: 12px; transform: translateY(-3px); }
+  .share-action:focus-visible::after { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+  .share-action[data-copied]::after { opacity: 1; visibility: visible; transform: translate(-50%, 0); color: var(--acid); }
+  .share-action:first-child:focus-visible::after { transform: translateY(0); }
+  @media (hover: hover) {
+    .share-action:hover::after { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+    .share-action:first-child:hover::after { transform: translateY(0); }
+  }
+  .share-action:is(:hover, :focus-visible) { color: var(--acid); }
+  .share-action:focus-visible, input:focus-visible { outline: 2px solid var(--acid); outline-offset: 4px; }
+  .share-action :global(svg) { width: 20px; height: 20px; flex: none; }
+  .share-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .share-fallback { display: block; flex-basis: 100%; margin-top: 8px; color: var(--muted); font: 13px/1.5 Arial, sans-serif; }
+  input { display: block; box-sizing: border-box; width: 100%; margin-top: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 0; background: var(--bg); color: var(--text); font: inherit; }
+  @media (max-width: 540px) { .article-share { margin-inline: 4px; } }
+  @media (prefers-reduced-motion: reduce) { .share-action, .share-action::after { transition: none; } }
+</style>

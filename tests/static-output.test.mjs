@@ -241,11 +241,14 @@ test('articles have individual social previews while general pages share the sit
   assert.equal(generatedImages.length, published.length);
 });
 
-test('output is static, with local styles and inline controls', async () => {
+test('output is static, with local styles and inline share controls', async () => {
   for (const name of [...listingNames, 'archiv/index.html', '404.html', 'kontakt/index.html', 'serie/index.html', ...seriesNames, ...articleNames]) {
     const page = await readPage(name);
     const scripts = findAll(page, (node) => node.tagName === 'script' && attr(node, 'type') !== 'application/ld+json');
-    assert.equal(scripts.length, name === 'archiv/index.html' ? 3 : 2);
+    const hasShare = articleNames.includes(name);
+    assert.equal(findAll(page, (node) => attr(node, 'data-article-share') !== undefined).length, hasShare ? 1 : 0);
+    assert.equal(scripts.length, (name === 'archiv/index.html' ? 3 : 2) + (hasShare ? 1 : 0));
+    assert.equal(scripts.filter((script) => attr(script, 'type') === 'module').length, hasShare ? 1 : 0);
     assert.equal(scripts.filter((script) => attr(script, 'data-theme-init') !== undefined).length, 1);
     assert.equal(scripts.filter((script) => attr(script, 'data-floating-logo-init') !== undefined).length, 1);
     assert(!scripts.some((script) => attr(script, 'src')));
@@ -261,4 +264,28 @@ test('output is static, with local styles and inline controls', async () => {
     }
   }
   await inspect(output.pathname);
+});
+
+test('article sharing links preserve the canonical URL and title without native sharing', async () => {
+  for (const name of articleNames) {
+    const page = await readPage(name);
+    const panel = findAll(page, (node) => attr(node, 'data-article-share') !== undefined)[0];
+    const canonical = attr(panel, 'data-url');
+    const title = text(findAll(page, (node) => node.tagName === 'h1')[0]);
+    const links = findAll(panel, (node) => node.tagName === 'a');
+    assert.equal(links.length, 4);
+    const urls = links.map((link) => {
+      assert.equal(attr(link, 'target'), '_blank');
+      assert.match(attr(link, 'rel'), /noopener/);
+      assert(attr(link, 'aria-label'));
+      return new URL(attr(link, 'href'));
+    });
+    assert.deepEqual(urls.map((url) => url.hostname), ['www.facebook.com', 'x.com', 'bsky.app', 'www.linkedin.com']);
+    assert.equal(urls[0].searchParams.get('u'), canonical);
+    assert.equal(urls[1].searchParams.get('url'), canonical);
+    assert.equal(urls[1].searchParams.get('text'), title);
+    assert.equal(urls[2].searchParams.get('text'), `${title} ${canonical}`);
+    assert.equal(urls[3].searchParams.get('url'), canonical);
+    assert.equal(findAll(panel, (node) => attr(node, 'data-share-native') !== undefined).length, 0);
+  }
 });

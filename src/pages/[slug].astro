@@ -4,6 +4,7 @@ import { render } from 'astro:content';
 import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostNavigation from '../components/PostNavigation.astro';
+import ArticleShare from '../components/ArticleShare.astro';
 import PostContext from '../components/PostContext.astro';
 import ArticleSeries from '../components/ArticleSeries.astro';
 import ArticleLink from '../components/ArticleLink.astro';
@@ -65,6 +66,7 @@ const structuredData = articleStructuredData(post, Astro.site!, description, fir
         </nav>
       )}
     </article>
+    <ArticleShare title={post.data.title} url={new URL(`/${post.data.slug}/`, Astro.site!).href} />
     <PostNavigation older={older} newer={newer} />
   </div>
 </BaseLayout>
