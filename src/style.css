@@ -587,7 +587,7 @@ footer a:hover { color: var(--acid); }
 .series-photo img { width: 100%; max-height: none; }
 .article-body img { max-width: 100%; height: auto; }
 .article-video { margin: 2em 0; aspect-ratio: 16 / 9; background: var(--code-surface); }
-.article-video iframe { width: 100%; height: 100%; border: 0; }
+.article-video iframe { display: block; width: 100%; height: 100%; border: 0; }
 .social-quote { margin: 2em 0; padding: 24px; background: var(--surface); border: 1px solid var(--line); font-size: .9em; }
 .social-quote .media-label { color: var(--acid); text-transform: uppercase; }
 .social-quote blockquote { margin: 16px 0; padding: 0; border: 0; }
