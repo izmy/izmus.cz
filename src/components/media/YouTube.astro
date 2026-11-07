@@ -8,3 +8,4 @@ const query = sourceUrl ? new URL(mediaUrl(sourceUrl)).search : '';
 <div class="article-video">
   <iframe src={`https://www.youtube-nocookie.com/embed/${id}${query}`} title="Video z článku" loading="lazy" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
 </div>
+<p class="print-media-source">Video: <a href={`https://www.youtube.com/watch?v=${id}`}>{`https://www.youtube.com/watch?v=${id}`}</a></p>

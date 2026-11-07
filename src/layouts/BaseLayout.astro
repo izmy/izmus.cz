@@ -11,6 +11,7 @@ import SiteNav from '../components/SiteNav.astro';
 import FloatingLogo from '../components/FloatingLogo.astro';
 import { serializeJsonLd, websiteStructuredData, type JsonLd } from '../lib/structured-data';
 import '../style.css';
+import '../print.css';
 
 interface Props {
   title?: string;
@@ -82,6 +83,7 @@ const currentYear = new Intl.DateTimeFormat('cs-CZ', {
           <SiteNav section={section} />
         </header>
         <slot />
+        <p class="print-source">Zdroj: <a href={pageUrl}>{pageUrl}</a></p>
       </main>
       <footer>
         <SignalDivider />

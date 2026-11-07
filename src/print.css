@@ -1,0 +1,96 @@
+.print-source, .print-media-source { display: none; }
+
+@page { margin: 18mm 16mm; }
+
+@media print {
+  :root, :root[data-theme] {
+    color-scheme: light;
+    --bg: #fff;
+    --text: #111;
+    --body-text: #111;
+    --excerpt-text: #333;
+    --muted: #555;
+    --acid: #111;
+    --ultraviolet: #555;
+    --line: #ccc;
+    --surface: transparent;
+    --featured-surface: none;
+    --code-surface: transparent;
+  }
+
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+
+  html, body { margin: 0; padding: 0; background: #fff; color: #111; }
+  body { font: 11pt/1.55 Arial, sans-serif; }
+  .page, .hero, .posts, .entries, .article-detail {
+    width: auto; max-width: none; margin: 0; padding: 0; font-size: inherit;
+  }
+  .hero + .posts, .hero + .article-detail { padding-top: 12px; }
+
+  .hero { margin-bottom: 0; padding-bottom: 3mm; border-bottom: 1pt solid #ccc; }
+  .hero > *, .signal-divider, .site-nav, .theme-switch,
+  .article-share, .article-neighbors, .article-tags, .article-series,
+  .pagination, .read-more, .archive-search-form, .archive-empty,
+  iframe, video, audio, .article-video,
+  .route-map__canvas, .route-map__status, .route-map__timeline, .route-map__credits {
+    display: none !important;
+  }
+  .hero::before { content: 'izmus.cz'; display: block; font: 700 17pt/1.2 'Space Grotesk', Arial, sans-serif; }
+  .hero::after { content: 'Osobní prostor Jaroslava Hrácha'; display: block; margin-top: 2mm; color: #555; font-size: 9pt; }
+
+  .article-heading { margin-bottom: 6mm; padding: 0 0 4mm; background: none; border-bottom: 1pt solid #ccc; break-inside: avoid; }
+  .article-heading::before, .article-heading::after,
+  .entry::before, .entry::after, .entry article::before, .entry article::after { display: none; }
+  .article-title { font-size: 25pt; line-height: 1.15; letter-spacing: -.02em; }
+  .article-heading .entry-category { margin-bottom: 3mm; }
+  .article-heading .entry-date { margin-top: 3mm; }
+  .entry-date, .entry-category { color: #555; font-size: 9pt; }
+  .post-context-external { position: static; margin-top: 2mm; background: none; color: #555; border-color: #ccc; }
+  .entry-link:has(.post-context-external) > .entry-category,
+  .article-heading:has(.post-context-external) > .entry-category { padding-right: 0; }
+  .article-body { padding: 0; font-size: 11pt; line-height: 1.55; }
+  .article-body > p { margin: 0 0 1em; }
+  p, li { orphans: 3; widows: 3; }
+  h1, h2, h3, h4, h5, h6 { break-after: avoid; }
+  .article-body :is(h2, h3, h4) { margin-top: 1.4em; }
+  .article-body h2 { font-size: 17pt; }
+  .article-body h3 { font-size: 14pt; }
+  .article-body h4 { font-size: 12pt; }
+  a, .article-body a { color: #111; text-decoration: underline; text-decoration-color: #888; }
+  .article-heading a { text-decoration: none; }
+  .article-body blockquote { border-color: #999; }
+  pre, .article-body pre { white-space: pre-wrap; overflow: visible; overflow-wrap: anywhere; padding: 3mm; border: 1pt solid #ccc; }
+  .article-body code { color: #111; background: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  thead { display: table-header-group; }
+  th, td { border: 1pt solid #ccc; padding: 2mm; }
+  tr { break-inside: avoid; }
+
+  figure, .article-figure { break-inside: avoid; margin: 5mm 0; }
+  .article-figure-left, .article-figure-right { float: none; width: auto; max-width: 100%; }
+  img, .article-figure img, .article-figure-full img, .series-photo img {
+    width: auto; max-width: 100%; height: auto; max-height: 180mm; object-fit: contain;
+  }
+  .article-figure figcaption { font-size: 9pt; color: #555; }
+  .print-media-source { display: block; margin: 4mm 0; font-size: 9pt; overflow-wrap: anywhere; }
+  .route-map { background: none; break-inside: avoid; }
+  .route-map .route-map__title { font-size: 14pt; }
+  .route-map .route-map__summary { display: grid; grid-template-columns: repeat(3, 1fr); background: none; }
+  .route-map .route-map__summary dd { font-size: 13pt; }
+
+  .entry { margin-bottom: 6mm; border-bottom: 1pt solid #ccc; background: none; break-inside: avoid; }
+  .entry .entry-link, .entry.entry-featured .entry-link { padding: 4mm 0; }
+  .entry h2, .entry.entry-featured h2 { font-size: 18pt; }
+  .entry-excerpt { font-size: 11pt; line-height: 1.55; }
+  .archive-year { break-inside: auto; }
+  .archive-entries li, .contact-links li, .series-articles li { break-inside: avoid; }
+
+  .print-source { display: block; margin: 8mm 0 0; padding-top: 3mm; border-top: 1pt solid #ccc; font-size: 9pt; overflow-wrap: anywhere; }
+  footer { margin-top: 4mm; padding: 0; }
+  .footer-info { margin: 0; padding: 0; color: #555; font-size: 9pt; }
+}

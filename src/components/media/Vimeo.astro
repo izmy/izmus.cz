@@ -7,3 +7,4 @@ const query = sourceUrl ? new URL(sourceUrl, 'https://player.vimeo.com').search 
 <div class="article-video">
   <iframe src={`https://player.vimeo.com/video/${id}${query}`} title="Vimeo video z článku" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>
 </div>
+<p class="print-media-source">Video: <a href={`https://vimeo.com/${id}`}>{`https://vimeo.com/${id}`}</a></p>
