@@ -37,6 +37,22 @@ Keep images beside their MDX files. The frontmatter `slug` determines the articl
 
 MDX supports `Image`, `YouTube`, `Vimeo`, and `Instagram` components. Import local images and pass them to `Image`. The optional `coverImage` supplies article metadata.
 
+### GPX maps
+
+Keep a `.gpx` file next to the article and import it as raw text:
+
+```mdx
+import RouteMap from "../../../components/media/RouteMap.astro";
+import route from "./vylet.gpx?raw";
+
+<RouteMap gpx={route} />
+<RouteMap gpx={route} title="Výlet na kole" />
+```
+
+`gpx` is required; `title` is the only optional prop and defaults to the GPX track name. Sport is read from GPX `<type>`: running uses min/km and offers GAP, cycling uses km/h, swimming uses min/100 m and hides elevation. Files without a recognized sport use km/h and do not offer GAP. Missing sensor data is omitted. Statistics come from GPX; official race results belong in the article text.
+
+Files under `src/content/` are automatically discovered for static JSON endpoints. Map data is fetched only as its block approaches the viewport; GPS samples are not embedded in article HTML. Endpoint URLs use a hash of the GPX content, so files with the same name in different articles do not collide. No article-specific registration in `src/lib/` is needed.
+
 Series link to articles through their `entries`. External work uses the `external` frontmatter array (`type`, `publisher`, `url`, `label`); links appear automatically below the article.
 
 ## Project layout

@@ -38,7 +38,8 @@ const listingNames = Array.from({ length: Math.max(1, Math.ceil(published.length
 const seriesNames = series.map(({ data }) => `serie/${data.slug}/index.html`);
 const articleNames = published.map(({ data }) => `${data.slug}/index.html`);
 const listings = await Promise.all(listingNames.map(readPage));
-const imageCount = (source) => [...source.matchAll(/<Image\b|!\[[^\]]*\]\(/g)].length;
+const imageCount = (source) => [...source.matchAll(/<(?:Image|BrowserScreenshot|TelevisionFrame)\b|!\[[^\]]*\]\(/g)].length
+  + [...source.matchAll(/<Instagram\b[\s\S]*?\/>/g)].filter(([component]) => /\bimage=/.test(component)).length;
 
 const outputForLink = (href) => {
   const pathname = new URL(href, 'https://izmus.cz').pathname;
@@ -241,17 +242,23 @@ test('articles have individual social previews while general pages share the sit
   assert.equal(generatedImages.length, published.length);
 });
 
-test('output is static, with local styles and inline share controls', async () => {
+test('output is static, with local styles and local share and map controls', async () => {
   for (const name of [...listingNames, 'archiv/index.html', '404.html', 'kontakt/index.html', 'serie/index.html', ...seriesNames, ...articleNames]) {
     const page = await readPage(name);
     const scripts = findAll(page, (node) => node.tagName === 'script' && attr(node, 'type') !== 'application/ld+json');
+    const hasMaps = findAll(page, (node) => hasClass(node, 'route-map')).length > 0;
     const hasShare = articleNames.includes(name);
     assert.equal(findAll(page, (node) => attr(node, 'data-article-share') !== undefined).length, hasShare ? 1 : 0);
-    assert.equal(scripts.length, (name === 'archiv/index.html' ? 3 : 2) + (hasShare ? 1 : 0));
-    assert.equal(scripts.filter((script) => attr(script, 'type') === 'module').length, hasShare ? 1 : 0);
+    assert.equal(scripts.length, (name === 'archiv/index.html' ? 3 : 2) + (hasMaps ? 1 : 0) + (hasShare ? 1 : 0), name);
     assert.equal(scripts.filter((script) => attr(script, 'data-theme-init') !== undefined).length, 1);
     assert.equal(scripts.filter((script) => attr(script, 'data-floating-logo-init') !== undefined).length, 1);
-    assert(!scripts.some((script) => attr(script, 'src')));
+    const modules = scripts.filter((script) => attr(script, 'src'));
+    assert.equal(scripts.filter((script) => attr(script, 'type') === 'module').length, (hasMaps ? 1 : 0) + (hasShare ? 1 : 0));
+    for (const module of modules) {
+      assert.equal(attr(module, 'type'), 'module');
+      assert.match(attr(module, 'src'), /^\/_astro\/[^/]+\.js$/);
+      await access(new URL(attr(module, 'src').slice(1), output));
+    }
     assert.deepEqual(findAll(page, (node) => node.tagName === 'button' && attr(node, 'data-theme-choice')).map((button) => attr(button, 'data-theme-choice')), ['solarpunk', 'cyberpunk']);
     const styles = findAll(page, (node) => node.tagName === 'link' && attr(node, 'rel') === 'stylesheet');
     assert(styles.length > 0);
@@ -260,11 +267,31 @@ test('output is static, with local styles and inline share controls', async () =
   async function inspect(directory) {
     for (const item of await readdir(directory, { withFileTypes: true })) {
       if (item.isDirectory()) await inspect(path.join(directory, item.name));
-      else assert(!/\.(?:php|[cm]?js)$/i.test(item.name), `Unexpected runtime file: ${item.name}`);
+      else {
+        assert(!/\.php$/i.test(item.name), `Unexpected server runtime file: ${item.name}`);
+        if (/\.[cm]?js$/i.test(item.name)) assert.equal(directory, path.join(output.pathname, '_astro'), `Script outside bundled assets: ${item.name}`);
+      }
     }
   }
   await inspect(output.pathname);
 });
+
+test('map worker is bundled as JavaScript for hosts without an mjs MIME mapping', async () => {
+  const assets = await readdir(new URL('_astro/', output));
+  const workers = assets.filter((name) => name.startsWith('maplibre-gl-worker'));
+  const pages = await Promise.all(articleNames.map(readPage));
+  const hasMaps = pages.some((page) => findAll(page, (node) => hasClass(node, 'route-map')).length > 0);
+  if (!hasMaps) {
+    assert.equal(workers.length, 0);
+    return;
+  }
+  assert.equal(workers.length, 1);
+  assert.match(workers[0], /\.js$/);
+  const scripts = await Promise.all(assets.filter((name) => name.endsWith('.js') && name !== workers[0])
+    .map((name) => readFile(new URL(`_astro/${name}`, output), 'utf8')));
+  assert(scripts.some((script) => script.includes(workers[0])), 'Map loader must reference the emitted worker');
+});
+
 
 test('article sharing links preserve the canonical URL and title without native sharing', async () => {
   for (const name of articleNames) {
