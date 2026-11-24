@@ -1,0 +1,32 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getArticleImage } from '../../lib/article-image';
+
+interface Props { src: ImageMetadata; alt: string; channel?: string; programme?: string; }
+const { src, alt, channel = 'ČT art', programme = 'ArtZóna' } = Astro.props;
+const image = await getArticleImage(src);
+---
+<figure class="television">
+  <div class="television__case">
+    <img src={image.src} {...image.attributes} alt={alt} loading="lazy" decoding="async" />
+    <div class="television__bezel">
+      <span class="television__channel">{channel}</span>
+      <span class="television__programme">{programme}</span>
+      <span class="television__speaker" aria-hidden="true"></span>
+      <span class="television__light" aria-hidden="true"></span>
+    </div>
+  </div>
+  <div class="television__stand" aria-hidden="true"></div>
+</figure>
+
+<style>
+  .television { margin: 2rem 0; }
+  .television__case { padding: 5px 5px 0; border: 1px solid var(--line); background: var(--surface); }
+  .television img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+  .television__bezel { display: flex; align-items: center; gap: .75rem; min-height: 40px; padding: .5rem .65rem; color: var(--muted); font-family: 'SFMono-Regular', Consolas, monospace; font-size: .65rem; line-height: 1.4; letter-spacing: .06em; }
+  .television__channel { color: var(--acid); font-weight: 700; }
+  .television__programme { padding-left: .75rem; border-left: 1px solid var(--line); }
+  .television__speaker { width: 38px; height: 10px; margin-left: auto; background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 4px); }
+  .television__light { width: 5px; height: 5px; background: var(--acid); box-shadow: 0 0 5px color-mix(in srgb, var(--acid) 35%, transparent); }
+  .television__stand { width: 24%; height: 14px; margin: 0 auto; border-bottom: 3px solid var(--trace); background: linear-gradient(90deg, transparent 42%, var(--line) 42% 58%, transparent 58%); }
+</style>

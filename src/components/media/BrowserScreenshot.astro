@@ -1,0 +1,24 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getArticleImage } from '../../lib/article-image';
+
+interface Props { src: ImageMetadata; alt: string; address: string; }
+const { src, alt, address } = Astro.props;
+const image = await getArticleImage(src);
+---
+<figure class="browser-screenshot">
+  <div class="browser-screenshot__bar" aria-hidden="true">
+    <span class="browser-screenshot__controls"><i></i><i></i><i></i></span>
+    <span class="browser-screenshot__address">{address}</span>
+  </div>
+  <img src={image.src} {...image.attributes} alt={alt} loading="lazy" decoding="async" />
+</figure>
+
+<style>
+  .browser-screenshot { margin: 2rem 0; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+  .browser-screenshot__bar { display: flex; align-items: center; gap: 1rem; padding: .65rem .8rem; border-bottom: 1px solid var(--line); background: var(--featured-surface); }
+  .browser-screenshot__controls { display: flex; gap: .35rem; flex-shrink: 0; }
+  .browser-screenshot__controls i { width: 7px; height: 7px; border: 1px solid var(--muted); }
+  .browser-screenshot__address { flex: 1; min-width: 0; padding: .25rem .65rem; border: 1px solid var(--line); background: var(--bg); color: var(--muted); font-family: 'SFMono-Regular', Consolas, monospace; font-size: .7rem; line-height: 1.4; overflow-wrap: anywhere; }
+  .browser-screenshot img { display: block; width: 100%; height: auto; }
+</style>

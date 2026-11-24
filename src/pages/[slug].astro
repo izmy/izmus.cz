@@ -1,7 +1,7 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import { render } from 'astro:content';
-import { getImage } from 'astro:assets';
+import { getArticleImage } from '../lib/article-image';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostNavigation from '../components/PostNavigation.astro';
 import ArticleShare from '../components/ArticleShare.astro';
@@ -29,7 +29,7 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { post, older, newer } = Astro.props;
 const { Content } = await render(post);
 const description = excerpt(post.body, 240);
-const firstImage = post.data.coverImage ? await getImage({ src: post.data.coverImage, format: 'webp' }) : undefined;
+const firstImage = post.data.coverImage ? await getArticleImage(post.data.coverImage) : undefined;
 const structuredData = articleStructuredData(post, Astro.site!, description, firstImage?.src);
 ---
 <BaseLayout title={`${post.data.title} — izmus.cz`} description={description} structuredData={structuredData} socialType="article" socialImage={{ src: articleSocialImagePath(post.data), alt: `${post.data.title} — izmus.cz` }} detail>
