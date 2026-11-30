@@ -37,6 +37,6 @@ MDX components support images and captions, videos, local Instagram photos, scre
 
 ## Deployment
 
-GitHub Actions builds and checks `main`, then uploads `dist/` over FTPS. It also supports manual runs.
+GitHub Actions runs separate build and production deploy jobs on `main`. The checked build is passed as an artifact and uploaded over FTPS. Manual runs are also supported.
 
 In the `production` environment, set variables `FTP_SERVER` and `FTP_SERVER_DIR` (the target directory, ending in `/`), and secrets `FTP_USERNAME` and `FTP_PASSWORD`. Uploads are skipped until both variables are configured.

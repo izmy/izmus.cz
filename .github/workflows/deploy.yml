@@ -11,12 +11,8 @@ permissions:
 concurrency: deploy-izmus-cz
 
 jobs:
-  deploy:
-    name: Deploy to production
-    environment:
-      name: production
-      url: https://izmus.cz/
-    if: github.ref == 'refs/heads/main'
+  build:
+    name: Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -32,6 +28,30 @@ jobs:
           npm run check
           npm run build
           npm run verify
+
+      - name: Save build
+        uses: actions/upload-artifact@v7
+        with:
+          name: website
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    name: Deploy to production
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://izmus.cz/
+    steps:
+      - name: Download build
+        uses: actions/download-artifact@v8
+        with:
+          name: website
+          path: dist/
 
       - name: Upload to izmus.cz
         if: vars.FTP_SERVER != '' && vars.FTP_SERVER_DIR != ''
